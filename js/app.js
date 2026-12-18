@@ -402,7 +402,7 @@
       "<p>Ele precisa estar no currículo e no LinkedIn, do jeito certo pra cada vaga. O vídeo mostra como.</p></div>" +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
-      '<h2 id="oferta-titulo">O Merlin e o Claude reescrevem seu currículo e seu LinkedIn pra cada vaga que você quiser.</h2><p>Você só revisa e envia.</p>' +
+      '<h2 id="oferta-titulo">O Merlin deixa cada candidatura sua pronta, com currículo e LinkedIn sob medida pra vaga.</h2><p>Você só revisa e aprova.</p>' +
       '<div class="video">' + video + "</div>" +
       "<ul><li>Currículo ajustado para cada vaga que você escolher.</li><li>LinkedIn com seus certificados e competências no lugar certo.</li><li>O LinkedIn não permite robô se candidatando por você. Por isso o Claude prepara e quem envia é você.</li></ul>" +
       checkout +
