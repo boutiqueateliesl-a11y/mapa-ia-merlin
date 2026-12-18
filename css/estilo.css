@@ -251,6 +251,11 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 @keyframes msg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pisca { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .msg, .seta { animation: none; } }
+.card-quiz { list-style: none; margin: 16px 0 0; padding: 4px 16px; border: 2px solid var(--roxo); border-radius: 14px; background: var(--roxo-fraco); box-shadow: 4px 4px 0 var(--roxo); }
+.card-quiz li { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: 15px; line-height: 1.3; color: var(--creme-suave); }
+.card-quiz li + li { border-top: 2px dashed var(--roxo); }
+.card-quiz b { display: block; font-weight: 900; font-size: 17px; color: var(--creme); }
+.cq-icone { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--ouro); color: var(--fundo); font-size: 19px; font-weight: 900; display: grid; place-items: center; }
 .merlin.meio { margin-top: 40px; }
 .virada { margin-top: 36px; }
 .virada h2 { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 8px; text-wrap: balance; }
