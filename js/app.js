@@ -457,6 +457,8 @@
         '<p class="micro" id="lista-aviso" role="status">Dá pra começar ainda hoje.</p>';
     // Oferta e garantia: ficam escondidas até a metade do vídeo (ofertaAposSegundos em js/config.js).
     var espera = C.videoOfertaUrl && C.ofertaAposSegundos > 0;
+    // Com o envio por e-mail ligado, o mapa vai só no e-mail e a tela mostra direto o vídeo.
+    var direto = !!(C.copiaEnviadaPor && C.webhookUrl) && C.mapaNaTela !== true;
     var revela = '<div class="revela" id="revela"' + (espera ? " hidden" : "") + ">" +
       '<div class="card-oferta"><p class="card-rotulo">O que você recebe</p>' +
       "<h3>Método Merlin: candidaturas com o Claude</h3>" +
@@ -468,24 +470,26 @@
       "</ul>" + checkout + "</div>" +
       '<div class="card-garantia"><span class="garantia-selo" aria-hidden="true">7<small>dias</small></span>' +
       "<div><h3>Garantia de 7 dias</h3><p>Use, teste e, se não gostar ou não tiver resultado, é só pedir o reembolso em até 7 dias. Devolvemos o seu dinheiro.</p></div></div>" +
-      '<p class="micro"><a href="#mapa" data-mapa="1">Ver meu mapa de novo <span aria-hidden="true">↑</span></a></p></div>';
+      (direto ? "" : '<p class="micro"><a href="#mapa" data-mapa="1">Ver meu mapa de novo <span aria-hidden="true">↑</span></a></p>') + "</div>";
     var primeiro = (estado.lead.nome || "").trim().split(/\s+/)[0];
-    var fala = "Pronto" + (primeiro ? ", " + primeiro : "") + ". Seu mapa está aqui embaixo" +
-      (C.copiaEnviadaPor && C.webhookUrl ? ", e uma cópia já foi pro seu " + C.copiaEnviadaPor + "." : ".");
-
-    // Ordem da tela: mapa (certificados e skills) -> fala do Merlin -> oferta.
-    mostrar(
-      merlin(fala) +
+    var fala = "Pronto" + (primeiro ? ", " + primeiro : "") + (direto
+      ? ". Seu mapa está pronto, e uma cópia foi enviada pro seu " + String(C.copiaEnviadaPor).replace(/-/g, "\u2011") + "."
+      : ". Seu mapa está aqui embaixo.");
+    var mapaHtml = direto ? "" :
       '<h1 class="res-titulo" id="mapa">' + esc(m.titulo) + "</h1>" +
       '<h2 class="secao">Seus 3 certificados</h2><p class="secao-sub">Os que mais pesam pro seu perfil. O resto pode esperar.</p>' +
       '<div class="cartas">' + m.certificados.map(cartaCert).join("") + "</div>" +
       '<p class="bonus">Bônus</p><h2 class="bonus-titulo">E mais: 3 habilidades com o Claude pra enriquecer as competências do seu currículo e do seu LinkedIn</h2>' +
       '<p class="secao-sub">Skills, plugins e repositórios que colocam o Claude pra trabalhar na sua área. É o que mostra que você usa IA de verdade, além do certificado.</p>' +
       '<div class="cartas">' + m.competencias.map(cartaComp).join("") + "</div>" +
-      merlin("O certificado e as suas habilidades com IA têm que estar do jeito certo pra cada vaga. É aqui que a maioria trava.").replace(' id="fala" aria-live="polite"', "").replace('class="merlin"', 'class="merlin meio"') +
+      merlin("O certificado e as suas habilidades com IA têm que estar do jeito certo pra cada vaga. É aqui que a maioria trava.").replace(' id="fala" aria-live="polite"', "").replace('class="merlin"', 'class="merlin meio"');
+
+    // Ordem da tela: fala do Merlin -> (mapa, só sem envio por e-mail) -> oferta.
+    mostrar(
+      merlin(fala) + mapaHtml +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
-      '<h2 id="oferta-titulo">O Claude prepara suas candidaturas. Você revisa e envia.</h2>' +
+      (direto ? '<h1 id="oferta-titulo">' : '<h2 id="oferta-titulo">') + "O Claude prepara suas candidaturas. Você revisa e envia." + (direto ? "</h1>" : "</h2>") +
       '<div class="video' + (C.videoOfertaUrl ? " tem" : "") + (C.videoVertical ? " vertical" : "") + '">' + video + "</div>" +
       revela + "</section>", "resultado");
     btVoltar.hidden = true;
@@ -548,7 +552,7 @@
     evento("clique_oferta", { area: (estado.r.areas || []).join(",") });
     if (C.ofertaUrl.charAt(0) === "#") {
       var alvo = document.getElementById(C.ofertaUrl.slice(1));
-      if (alvo) { alvo.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth" }); var h = $("h2", alvo); h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+      if (alvo) { alvo.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth" }); var h = $("h1, h2", alvo); h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
     } else setTimeout(function () { location.href = comUtm(C.ofertaUrl); }, 150);
   }
 

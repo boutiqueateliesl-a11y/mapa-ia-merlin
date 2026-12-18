@@ -274,7 +274,7 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .oferta .micro a { color: var(--creme); font-weight: 600; }
 .mapa { margin-top: 44px; padding-top: 30px; border-top: 2px dashed var(--roxo-medio); scroll-margin-top: 16px; }
 .mapa-titulo { font-weight: 900; font-size: 30px; line-height: 1.1; margin-bottom: 10px; }
-.oferta h2 { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 10px; text-wrap: balance; }
+.oferta h2, .oferta h1 { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 10px; text-wrap: balance; }
 .oferta p { color: var(--creme-suave); }
 .video { margin: 18px 0; aspect-ratio: 16 / 9; border-radius: 16px; border: 2px dashed var(--roxo); background: var(--roxo-fraco); display: grid; place-items: center; text-align: center; padding: 16px; font-weight: 600; color: var(--creme-suave); overflow: hidden; }
 .video.vertical { aspect-ratio: 9 / 16; max-width: 320px; margin-left: auto; margin-right: auto; }
