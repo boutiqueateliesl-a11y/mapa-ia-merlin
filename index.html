@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa de IA do Merlin para quem é de marketing</title>
+<meta name="claude:search" content="Landing page com quiz em português para profissionais de marketing. A pessoa responde 17 perguntas rápidas e recebe um Mapa de IA com 3 certificados e 3 skills de Claude. Visual escuro em roxo, creme e dourado, com um mascote em pixel art.">
+<meta name="description" content="Em 3 minutos, o Merlin cruza o que você já faz de melhor no marketing com o que as vagas pedem e entrega seu Mapa de IA: 3 certificados + 3 competências com Claude.">
+<meta name="theme-color" content="#14102a">
+<meta property="og:title" content="Não tire 20 certificados de IA. Tire os 3 certos pra vagas de R$ 5.500 a 6.500 por mês.">
+<meta property="og:description" content="Grátis · 17 perguntas rápidas · resultado na hora.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/merlin.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;900&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="pular" href="#palco">Pular para o conteúdo</a>
+
+<div class="app">
+  <header class="topo">
+    <button type="button" id="voltar" class="voltar" hidden><span aria-hidden="true">←</span> Voltar</button>
+    <a class="marca" href="./" aria-label="Merlin, voltar ao início">MERLIN</a>
+  </header>
+
+  <main id="palco" tabindex="-1">
+    <!-- Tela inicial já vem no HTML pra carregar rápido. As outras telas são montadas pelo js/app.js -->
+    <section class="tela inicio">
+      <p class="selo-topo">Pra quem é de marketing e quer ser contratado em 2027</p>
+      <h1 class="headline">Não tire 20 certificados de IA. <span class="ouro">Tire os 3 certos pra vagas de R$ 5.500 a 6.500 por mês.</span></h1>
+      <p class="sub">Leva 3 minutos, é grátis e serve mesmo se você nunca usou IA.</p>
+
+      <button type="button" class="botao" id="comecar">Montar meu Mapa de IA</button>
+      <p class="micro">17 perguntas rápidas · resultado na hora</p>
+
+      <div class="merlin depois">
+        <div class="mascote"><img src="assets/merlin.svg" data-mascote alt="" width="64" height="80"></div>
+        <p class="balao">Oi, eu sou o Merlin. Você me conta o que faz e eu monto o seu mapa.</p>
+      </div>
+      <p class="prova">Certificados de Anthropic, Google, Meta, HubSpot e OpenAI. Skills, plugins e repositórios conferidos no GitHub.</p>
+    </section>
+  </main>
+
+  <p class="rodape"><a href="privacidade.html">Política de privacidade</a></p>
+</div>
+
+<footer class="inventario" id="inventario" hidden>
+  <div class="inventario-dentro" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-labelledby="inv-rotulo">
+    <span class="inv-rotulo" id="inv-rotulo">COMPETÊNCIAS COLETADAS <b id="inv-num">0/6</b></span>
+    <span class="slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </div>
+</footer>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/catalogo-competencias.js"></script>
+<script src="js/logica.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
