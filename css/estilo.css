@@ -195,7 +195,19 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .ponte h2 { font-weight: 900; font-size: 24px; line-height: 1.2; margin-bottom: 16px; text-wrap: balance; }
 .ponte .botao { box-shadow: 0 5px 0 rgba(20, 16, 42, .7); }
 
-.oferta { margin-top: 40px; padding-top: 30px; border-top: 2px dashed var(--roxo-medio); scroll-margin-top: 16px; }
+.diag { list-style: none; display: grid; gap: 10px; padding: 0; margin: 0; }
+.diag li { padding: 14px 16px; border-radius: 14px; background: var(--roxo-fraco); border: 2px solid var(--roxo-medio); }
+.diag b { display: block; font-weight: 900; font-size: 26px; line-height: 1.1; color: var(--ouro); }
+.diag span { display: block; margin-top: 4px; font-size: 16px; color: var(--creme-suave); }
+.virada { margin-top: 28px; }
+.virada h2 { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 8px; text-wrap: balance; }
+.virada p { font-size: 18px; color: var(--creme-suave); }
+.selo-video { display: inline-block; margin-bottom: 12px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--ouro); color: var(--ouro); font-weight: 900; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.oferta { margin-top: 28px; padding: 22px 18px; border-radius: 18px; border: 2px solid var(--roxo); background: var(--roxo-fraco); scroll-margin-top: 16px; }
+.oferta .micro { margin-top: 16px; }
+.oferta .micro a { color: var(--creme); font-weight: 600; }
+.mapa { margin-top: 44px; padding-top: 30px; border-top: 2px dashed var(--roxo-medio); scroll-margin-top: 16px; }
+.mapa-titulo { font-weight: 900; font-size: 30px; line-height: 1.1; margin-bottom: 10px; }
 .oferta h2 { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 10px; text-wrap: balance; }
 .oferta p { color: var(--creme-suave); }
 .video { margin: 18px 0; aspect-ratio: 16 / 9; border-radius: 16px; border: 2px dashed var(--roxo); background: var(--roxo-fraco); display: grid; place-items: center; text-align: center; padding: 16px; font-weight: 600; color: var(--creme-suave); overflow: hidden; }

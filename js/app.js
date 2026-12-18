@@ -362,10 +362,18 @@
       '<a class="link" data-carta="' + esc(c.nome) + '" href="' + esc(c.link) + '" target="_blank" rel="noopener">Abrir no GitHub <span aria-hidden="true">→</span><span class="sr"> (abre em nova aba)</span></a></article>';
   }
 
-  function notaCurriculo() {
-    var n = estado.r.nota_curriculo_mostra;
-    if (n == null || n === "" || Number(n) >= 8) return "";
-    return "<p>Você deu nota " + esc(n) + " pro quanto o seu currículo mostra o que você sabe de IA.</p>";
+  // Diagnóstico: devolve pra pessoa o que ela mesma respondeu (notas de 0 a 10 e candidaturas).
+  var CANDIDATURAS = { "0": "Nenhuma vaga", "1a5": "1 a 5 vagas", "6a20": "6 a 20 vagas", "20mais": "Mais de 20 vagas" };
+  function diagnostico() {
+    var r = estado.r, itens = [];
+    function nota(v) { return v != null && v !== "" ? esc(v) + " de 10" : ""; }
+    if (nota(r.nota_curriculo_mostra)) itens.push([nota(r.nota_curriculo_mostra), "é quanto o seu currículo e o seu LinkedIn mostram do que você sabe de IA."]);
+    if (CANDIDATURAS[r.candidaturas]) itens.push([CANDIDATURAS[r.candidaturas], "é em quantas você se candidatou nos últimos 30 dias."]);
+    if (nota(r.nota_ia_pesa)) itens.push([nota(r.nota_ia_pesa), "é o peso que você acha que a IA vai ter na sua próxima contratação."]);
+    if (!itens.length) return "";
+    return '<h2 class="secao">O que você me contou</h2><ul class="diag">' + itens.map(function (i) {
+      return "<li><b>" + i[0] + "</b><span>" + i[1] + "</span></li>";
+    }).join("") + "</ul>";
   }
 
   function blocoMais(m) {
@@ -385,22 +393,28 @@
       ? '<a class="botao" data-checkout="1" href="' + esc(comUtm(C.checkoutUrl)) + '">Quero minhas candidaturas prontas · ' + esc(C.precoOferta) + "</a>"
       : '<button type="button" class="botao" disabled>Em breve · ' + esc(C.precoOferta) + "</button>";
 
+    // Ordem da tela: diagnóstico (respostas dela) -> virada -> vídeo e oferta -> mapa completo -> ponte de volta ao vídeo.
     mostrar(
-      merlin("Pronto. Comece pela carta 1.") +
+      merlin("Seu mapa está pronto. Antes, olha isso.") +
       '<h1 class="res-titulo">' + esc(m.titulo) + "</h1>" +
-      '<p class="res-frase">' + esc(m.frase) + "</p>" +
-      '<h2 class="secao">3 certificados</h2><div class="cartas">' + m.certificados.map(cartaCert).join("") + "</div>" +
-      '<h2 class="secao">3 competências com Claude</h2><div class="cartas">' + m.competencias.map(cartaComp).join("") + "</div>" + blocoMais(m) +
-      '<div class="compartilhar"><button type="button" class="botao secundario" id="baixar">Baixar meu mapa (imagem)</button>' +
-      '<button type="button" class="botao secundario" id="compartilhar">Compartilhar</button></div>' +
-      '<div class="ponte"><h2>Agora o próximo passo é colocar isso nas suas candidaturas.</h2>' + notaCurriculo() +
-      '<a class="botao" data-oferta="1" href="' + esc(comUtm(C.ofertaUrl)) + '">Ver como fazer</a></div>' +
+      diagnostico() +
+      '<div class="virada"><h2>Certificado que o recrutador não vê não conta.</h2>' +
+      "<p>Ele precisa estar no currículo e no LinkedIn, do jeito certo pra cada vaga. O vídeo mostra como.</p></div>" +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
+      '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
       '<h2 id="oferta-titulo">O Claude prepara suas candidaturas. Você revisa e envia.</h2>' +
-      "<p>Currículo e LinkedIn ajustados para cada vaga, usando o que está no seu mapa.</p>" +
       '<div class="video">' + video + "</div>" +
-      "<ul><li>Currículo ajustado para cada vaga que você escolher.</li><li>LinkedIn com seus certificados e competências no lugar certo.</li><li>Você confere tudo antes de enviar. Quem se candidata é você.</li></ul>" +
-      checkout + "</section>", "resultado");
+      "<ul><li>Currículo ajustado para cada vaga que você escolher.</li><li>LinkedIn com seus certificados e competências no lugar certo.</li><li>O LinkedIn não permite robô se candidatando por você. Por isso o Claude prepara e quem envia é você.</li></ul>" +
+      checkout +
+      '<p class="micro"><a href="#mapa">Seu mapa completo está logo abaixo <span aria-hidden="true">↓</span></a></p></section>' +
+      '<section class="mapa" id="mapa" aria-labelledby="mapa-titulo"><h2 class="mapa-titulo" id="mapa-titulo">Seu Mapa de IA</h2>' +
+      '<p class="res-frase">' + esc(m.frase) + "</p>" +
+      '<h3 class="secao">3 certificados</h3><div class="cartas">' + m.certificados.map(cartaCert).join("") + "</div>" +
+      '<h3 class="secao">3 competências com Claude</h3><div class="cartas">' + m.competencias.map(cartaComp).join("") + "</div>" + blocoMais(m) +
+      '<div class="compartilhar"><button type="button" class="botao secundario" id="baixar">Baixar meu mapa (imagem)</button>' +
+      '<button type="button" class="botao secundario" id="compartilhar">Compartilhar</button></div></section>' +
+      '<div class="ponte"><h2>Agora o próximo passo é colocar isso nas suas candidaturas.</h2>' +
+      '<a class="botao" data-oferta="1" href="' + esc(comUtm(C.ofertaUrl)) + '">Ver o vídeo</a></div>', "resultado");
     btVoltar.hidden = true;
     inventario(6, true);
     evento("resultado_visto", { area: (estado.r.areas || []).join(","), certificados: m.certificados.length, competencias: m.competencias.length });
@@ -529,7 +543,7 @@
   /* ---------- modo demonstração: index.html?demo=1 pula direto pro resultado ---------- */
   if (new URLSearchParams(location.search).get("demo")) {
     var q0 = new URLSearchParams(location.search);
-    estado.r = { areas: [q0.get("area") || "trafego"], nota_curriculo_mostra: "4", situacao: ["recolocacao"], empresa: "media", cargo: "Analista de mídia", forcas: ["numeros", "vendas"], resultado: "Baixei o custo por lead", gosto: "analisar", ia: q0.get("ia") || "1", tempo: "2a5", pago: "pago" };
+    estado.r = { areas: [q0.get("area") || "trafego"], nota_curriculo_mostra: "4", candidaturas: "1a5", nota_ia_pesa: "9", situacao: ["recolocacao"], empresa: "media", cargo: "Analista de mídia", forcas: ["numeros", "vendas"], resultado: "Baixei o custo por lead", gosto: "analisar", ia: q0.get("ia") || "1", tempo: "2a5", pago: "pago" };
     estado.lead = { nome: "Camila", whatsapp: "", email: "" };
     estado.mapa = window.Logica.montarMapa(estado.r, "Camila");
     telaResultado();
