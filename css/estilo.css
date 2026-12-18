@@ -256,6 +256,14 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .card-quiz li + li { border-top: 2px dashed var(--roxo); }
 .card-quiz b { display: block; font-weight: 900; font-size: 17px; color: var(--creme); }
 .cq-icone { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--ouro); color: var(--fundo); font-size: 19px; font-weight: 900; display: grid; place-items: center; }
+/* Carrossel de comentários: rola pro lado com o dedo, encaixando card a card */
+.depo { list-style: none; display: flex; gap: 12px; margin: 0 -20px; padding: 4px 20px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.depo::-webkit-scrollbar { display: none; }
+.depo li { position: relative; flex: 0 0 82%; max-width: 320px; scroll-snap-align: start; display: flex; flex-direction: column; padding: 18px 16px 14px; background: var(--creme); color: var(--fundo); border: 3px solid var(--roxo); border-radius: 14px; box-shadow: 4px 4px 0 var(--roxo); }
+.depo p { flex: 1; font-weight: 600; font-size: 17px; line-height: 1.4; }
+.depo-aspas { font-weight: 900; font-size: 44px; line-height: .7; color: var(--roxo); margin-bottom: 4px; }
+.depo-n { align-self: flex-end; margin-top: 10px; font-weight: 900; font-size: 12px; letter-spacing: .1em; color: var(--roxo); }
+.depo-dica { margin-top: 4px; }
 .merlin.meio { margin-top: 40px; }
 .virada { margin-top: 36px; }
 .virada h2 { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 8px; text-wrap: balance; }
