@@ -57,7 +57,50 @@
     /* eslint-enable */
     window.fbq("init", C.metaPixelId); window.fbq("track", "PageView");
   }
+  /* ---------- funil: uma linha por visita na planilha, com a etapa mais longe que a pessoa chegou ---------- */
+  var ETAPAS = ["Abriu a página", "Começou o quiz"];
+  for (var en = 1; en <= P.length; en++) ETAPAS.push("Respondeu a pergunta " + en);
+  ETAPAS.push("Deixou o contato", "Viu o resultado");
+  var ORDEM_LEAD = P.length + 2, ORDEM_RESULTADO = P.length + 3;
+  var visita = (function () {
+    var v = null;
+    try { v = JSON.parse(sessionStorage.getItem("merlin_visita") || "null"); } catch (e) {}
+    if (!v || !/^[a-z0-9]{10,24}$/.test(v.sid || "")) {
+      v = { sid: (Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 20), ordem: 0, play: "", oferta: "", compra: "", area: "" };
+    }
+    return v;
+  })();
+  var visitaSuja = false, visitaUltimoEnvio = 0;
+  var funilLigado = !!C.webhookUrl && C.funil !== false && !new URLSearchParams(location.search).get("demo");
+  function enviarVisita() {
+    if (!funilLigado || !visitaSuja) return;
+    visitaSuja = false; visitaUltimoEnvio = Date.now();
+    postar(C.webhookUrl, Object.assign({ tipo: "visita", sid: visita.sid, ordem: visita.ordem, etapa: ETAPAS[visita.ordem] || "",
+      area: visita.area, play: visita.play, oferta: visita.oferta, compra: visita.compra, pagina: location.origin + location.pathname }, utm));
+  }
+  function marcarVisita(nome, dados) {
+    var ordem = -1, agora = false;
+    if (nome === "pagina_aberta") { ordem = 0; agora = true; }
+    else if (nome === "quiz_inicio") { ordem = 1; agora = true; }
+    else if (nome === "quiz_pergunta") ordem = 1 + Number(dados && dados.numero || 0);
+    else if (nome === "lead_capturado") { ordem = ORDEM_LEAD; agora = true; }
+    else if (nome === "resultado_visto") { ordem = ORDEM_RESULTADO; agora = true; }
+    else if (nome === "video_play") { if (visita.play) return; visita.play = "sim"; agora = true; }
+    else if (nome === "oferta_revelada") { if (visita.oferta) return; visita.oferta = "sim"; agora = true; }
+    else if (nome === "entrou_lista" || nome === "clique_checkout") { if (visita.compra) return; visita.compra = "sim"; agora = true; }
+    else return;
+    if (ordem >= 0) { if (ordem <= visita.ordem && nome !== "pagina_aberta") return; if (ordem > visita.ordem) visita.ordem = ordem; }
+    if (!visita.area && estado && estado.r && estado.r.areas && estado.r.areas.length) visita.area = String(estado.r.areas[0]).slice(0, 30);
+    visitaSuja = true;
+    try { sessionStorage.setItem("merlin_visita", JSON.stringify(visita)); } catch (e) {}
+    // Marcos vão na hora; perguntas vão no máximo a cada 15 s, e o resto sai quando a pessoa deixa a página.
+    if (agora || Date.now() - visitaUltimoEnvio > 15000) enviarVisita();
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") enviarVisita(); });
+  window.addEventListener("pagehide", enviarVisita);
+
   function evento(nome, dados) {
+    marcarVisita(nome, dados);
     var d = Object.assign({}, dados || {}, utm);
     window.dataLayer.push(Object.assign({ event: nome }, d));
     if (typeof window.gtag === "function") window.gtag("event", nome, d);
@@ -612,6 +655,9 @@
       return navigator.share(dados);
     }).catch(function (err) { if (!err || err.name !== "AbortError") copiar(); });
   }
+
+  // Conta a visita depois de 1,5 s na página (descarta quem abre e fecha na hora).
+  setTimeout(function () { marcarVisita("pagina_aberta"); }, 1500);
 
   /* ---------- modo demonstração: index.html?demo=1 pula direto pro resultado ---------- */
   if (new URLSearchParams(location.search).get("demo")) {
