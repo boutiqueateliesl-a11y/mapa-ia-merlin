@@ -122,7 +122,7 @@
   function verComp(c, r) {
     var cat = window.CATEGORIAS[c.cat] || {};
     return {
-      nome: c.id, tipo: (cat.rotulo || "") + " · " + (window.TIPOS[c.tipo] || ""), resumo: c.resumo, tipoClaude: TIPO_CLAUDE[c.tipo] || "Pra usar com o Claude",
+      nome: c.nome || c.id, repo: c.id, tipo: (cat.rotulo || "") + " · " + (window.TIPOS[c.tipo] || ""), resumo: c.resumo, tipoClaude: TIPO_CLAUDE[c.tipo] || "Pra usar com o Claude",
       estrelas: estrelas(c.estrelas) + " estrelas no GitHub", faz: c.faz || cat.faz || "", link: "https://github.com/" + c.id
     };
   }

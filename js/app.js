@@ -333,7 +333,7 @@
       if (q.campo) reg[q.campo.chave] = r[q.campo.chave] || "";
     });
     reg.certificados = m.certificados.map(function (c) { return c.nome; }).join(" | ");
-    reg.competencias = m.competencias.map(function (c) { return c.nome; }).join(" | ");
+    reg.competencias = m.competencias.map(function (c) { return c.nome + " (" + c.repo + ")"; }).join(" | ");
     reg.pagina = location.origin + location.pathname;
     return Object.assign(reg, utm);
   }
@@ -361,6 +361,7 @@
     var faz = c.faz ? c.faz.charAt(0).toLowerCase() + c.faz.slice(1) : "";
     return '<article class="carta claude" style="--n:' + (n + 3) + '"><div class="carta-topo"><span class="tag-claude">' + esc(c.tipoClaude) + "</span></div>" +
       "<h3>" + esc(c.nome) + "</h3>" +
+      '<p class="repo">' + esc(c.repo) + "</p>" +
       '<p class="meta"><span aria-hidden="true">★ </span>' + esc(c.estrelas) + "</p>" +
       '<p class="texto"><b>O que é:</b> ' + esc(c.resumo) + "</p>" +
       (faz ? '<p class="texto"><b>Com o Claude, você consegue:</b> ' + esc(faz) + "</p>" : "") + "</article>";

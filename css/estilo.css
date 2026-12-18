@@ -208,6 +208,7 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .bonus-titulo { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 14px; text-wrap: balance; }
 .tag-claude { padding: 4px 10px; border-radius: 999px; border: 2px solid var(--ouro); color: var(--ouro); font-weight: 900; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
 .carta.claude { border-color: var(--ouro); }
+.repo { margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--creme-suave); overflow-wrap: anywhere; }
 .secao-sub { margin: -6px 0 14px; font-size: 17px; color: var(--creme-suave); }
 .fecho { margin-top: 16px; font-weight: 900; font-size: 20px; line-height: 1.25; text-wrap: balance; }
 .carta .texto b { color: var(--ouro); }
