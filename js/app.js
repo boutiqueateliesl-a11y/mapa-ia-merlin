@@ -205,7 +205,7 @@
     var alvo = e.target.closest("button, a"); if (!alvo) return;
     var q = P[estado.i];
 
-    if (alvo.id === "comecar") { evento("quiz_inicio"); estado.i = 0; telaPergunta(); return; }
+    if (alvo.id === "comecar" || alvo.dataset.comecar) { evento("quiz_inicio"); estado.i = 0; telaPergunta(); return; }
 
     if (estado.tela === "pergunta") {
       if (estado.travado) return;

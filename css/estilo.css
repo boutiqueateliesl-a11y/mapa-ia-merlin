@@ -53,6 +53,11 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .headline { font-weight: 900; font-size: clamp(30px, 8.4vw, 42px); line-height: 1.08; letter-spacing: -.01em; margin-bottom: 16px; text-wrap: balance; }
 .prova { font-size: 17px; font-weight: 600; line-height: 1.4; padding: 12px 14px; margin-bottom: 16px; border-left: 4px solid var(--ouro); background: var(--roxo-fraco); border-radius: 0 12px 12px 0; }
 .prova b { color: var(--ouro); font-weight: 900; }
+.bloco-titulo { font-weight: 900; font-size: 24px; line-height: 1.15; margin: 36px 0 14px; }
+.lista { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.lista li { position: relative; padding: 14px 16px 14px 44px; border-radius: 14px; background: var(--roxo-fraco); border: 2px solid var(--roxo-medio); font-size: 17px; font-weight: 600; line-height: 1.4; }
+.lista li::before { content: "✓"; position: absolute; left: 16px; top: 13px; color: var(--ouro); font-weight: 900; }
+.cta-final { margin: 36px 0 18px; font-size: 20px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
 .micro.fraco { font-weight: 500; font-size: 14px; margin-top: 6px; }
 .sub { font-size: 18px; color: var(--creme-suave); margin-bottom: 20px; }
 .merlin.depois { margin-top: 28px; }
