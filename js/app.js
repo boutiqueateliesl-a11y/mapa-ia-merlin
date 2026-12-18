@@ -395,14 +395,14 @@
 
     // Ordem da tela: diagnóstico (respostas dela) -> virada -> vídeo e oferta -> mapa completo -> ponte de volta ao vídeo.
     mostrar(
-      merlin("Seu mapa está pronto. Antes, olha isso.") +
+      merlin(C.mapaPorEmail ? "Já enviei seu mapa pro seu e-mail. Antes, olha isso." : "Seu mapa está pronto. Antes, olha isso.") +
       '<h1 class="res-titulo">' + esc(m.titulo) + "</h1>" +
       diagnostico() +
       '<div class="virada"><h2>Certificado que o recrutador não vê não conta.</h2>' +
       "<p>Ele precisa estar no currículo e no LinkedIn, do jeito certo pra cada vaga. O vídeo mostra como.</p></div>" +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
-      '<h2 id="oferta-titulo">O Claude prepara suas candidaturas. Você revisa e envia.</h2>' +
+      '<h2 id="oferta-titulo">O Merlin e o Claude reescrevem seu currículo e seu LinkedIn pra cada vaga que você quiser.</h2><p>Você só revisa e envia.</p>' +
       '<div class="video">' + video + "</div>" +
       "<ul><li>Currículo ajustado para cada vaga que você escolher.</li><li>LinkedIn com seus certificados e competências no lugar certo.</li><li>O LinkedIn não permite robô se candidatando por você. Por isso o Claude prepara e quem envia é você.</li></ul>" +
       checkout +
