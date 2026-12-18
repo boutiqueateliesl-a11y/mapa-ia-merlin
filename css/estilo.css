@@ -204,6 +204,10 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .diag li { padding: 14px 16px; border-radius: 14px; background: var(--roxo-fraco); border: 2px solid var(--roxo-medio); }
 .diag b { display: block; font-weight: 900; font-size: 26px; line-height: 1.1; color: var(--ouro); }
 .diag span { display: block; margin-top: 4px; font-size: 16px; color: var(--creme-suave); }
+.bonus { display: inline-block; margin: 40px 0 10px; padding: 5px 12px; border-radius: 999px; background: var(--ouro); color: var(--fundo); font-weight: 900; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.bonus-titulo { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 14px; text-wrap: balance; }
+.tag-claude { padding: 4px 10px; border-radius: 999px; border: 2px solid var(--ouro); color: var(--ouro); font-weight: 900; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.carta.claude { border-color: var(--ouro); }
 .secao-sub { margin: -6px 0 14px; font-size: 17px; color: var(--creme-suave); }
 .fecho { margin-top: 16px; font-weight: 900; font-size: 20px; line-height: 1.25; text-wrap: balance; }
 .carta .texto b { color: var(--ouro); }

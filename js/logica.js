@@ -117,10 +117,12 @@
     return String(n);
   }
 
+  // Como cada tipo aparece na carta, sempre ligado ao Claude.
+  var TIPO_CLAUDE = { S: "Skill do Claude", P: "Plugin do Claude", M: "Conector do Claude", F: "Ferramenta pra usar com o Claude", L: "Lista curada de skills", B: "Biblioteca pra usar com o Claude" };
   function verComp(c, r) {
     var cat = window.CATEGORIAS[c.cat] || {};
     return {
-      nome: c.id, tipo: (cat.rotulo || "") + " · " + (window.TIPOS[c.tipo] || ""), resumo: c.resumo,
+      nome: c.id, tipo: (cat.rotulo || "") + " · " + (window.TIPOS[c.tipo] || ""), resumo: c.resumo, tipoClaude: TIPO_CLAUDE[c.tipo] || "Pra usar com o Claude",
       estrelas: estrelas(c.estrelas) + " estrelas no GitHub", faz: c.faz || cat.faz || "", link: "https://github.com/" + c.id
     };
   }
