@@ -493,7 +493,7 @@
       '<div class="video' + (C.videoOfertaUrl ? " tem" : "") + (C.videoVertical ? " vertical" : "") + '">' + video + "</div>" +
       revela + "</section>", "resultado");
     btVoltar.hidden = true;
-    inventario(6, true);
+    inventario(6, !direto);   // na tela direta (mapa só no e-mail) a barrinha some
     if (espera) esperarVideo();
     evento("resultado_visto", { area: (estado.r.areas || []).join(","), certificados: m.certificados.length, competencias: m.competencias.length });
   }
