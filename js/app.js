@@ -393,7 +393,7 @@
     estado.tela = "resultado";
     var m = estado.mapa;
     var video = C.videoOfertaUrl
-      ? '<iframe src="' + esc(C.videoOfertaUrl) + '" title="Vídeo da oferta" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
+      ? '<iframe src="' + esc(C.videoOfertaUrl) + '" title="Vídeo da oferta" loading="lazy" allow="accelerometer; gyroscope; autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>'
       : "Espaço do vídeo (mini VSL)";
     var checkout = C.checkoutUrl
       ? '<a class="botao" data-checkout="1" href="' + esc(comUtm(C.checkoutUrl)) + '">Quero minhas candidaturas prontas · ' + esc(C.precoOferta) + "</a>"
@@ -415,7 +415,7 @@
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
       '<h2 id="oferta-titulo">O Claude prepara suas candidaturas. Você revisa e envia.</h2>' +
-      '<div class="video">' + video + "</div>" +
+      '<div class="video' + (C.videoOfertaUrl ? " tem" : "") + (C.videoVertical ? " vertical" : "") + '">' + video + "</div>" +
       "<ul><li>Currículo reescrito pra cada vaga que você escolher, destacando os certificados que ela pede</li>" +
       "<li>LinkedIn com seus certificados e competências onde o recrutador olha primeiro</li>" +
       "<li>Você continua no controle: o Claude prepara tudo e quem envia é você, do jeito que o LinkedIn permite</li></ul>" +

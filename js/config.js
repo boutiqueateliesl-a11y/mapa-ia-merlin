@@ -19,7 +19,8 @@ window.CONFIG = {
   precoOferta: "R$ 27",
 
   // Vídeo do mini VSL (URL de embed do YouTube/Vimeo/Panda). Vazio = placeholder.
-  videoOfertaUrl: "",
+  videoOfertaUrl: "https://player-vz-4178b429-77f.tv.pandavideo.com.br/embed/?v=e6ba522a-9e8a-4824-9c23-05f049c50ef9", // link de incorporação (embed) do vídeo
+  videoVertical: true, // true = vídeo em pé (9:16) · false = deitado (16:9)
 
   // Rastreamento (opcional). Preencha só o que usar.
   gtmId: "",        // ex.: "GTM-XXXXXXX"
