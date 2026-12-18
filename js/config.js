@@ -6,7 +6,7 @@ window.CONFIG = {
   // Para onde vão as respostas + lead (POST com JSON).
   // Cole aqui a URL do Google Apps Script (ver README), do Make, Zapier, n8n...
   // Vazio = nada é enviado; fica só salvo no navegador da pessoa (modo teste).
-  webhookUrl: "",
+  webhookUrl: "https://script.google.com/macros/s/AKfycbyb4LuKlWlNZP9Z6ShjLCyfBhFnbSIAiFkxW0iMvDk1fSmO25TUzuyAi2Pm9jafC6Uqmw/exec",
 
   // Opcional: receber também cada evento do funil no mesmo formato (POST JSON).
   eventosUrl: "",
