@@ -415,7 +415,7 @@
       '<li><span class="item-num">1</span><div><b>Skill 1 · Currículo</b>Currículo e LinkedIn com as palavras-chave que o robô de seleção procura, pro recrutador ver você como a pessoa ideal pra vaga.</div></li>' +
       '<li><span class="item-num">2</span><div><b>Skill 2 · Candidaturas</b>Encontra as melhores vagas e se candidata a várias ao mesmo tempo, tudo no automático. Cada uma com currículo e mensagem personalizados pra vaga e pra empresa. Você só aprova.</div></li>' +
       '<li><span class="item-num">▶</span><div><b>Videoaula passo a passo</b>Mostrando cada clique. Você só responde o que o Claude perguntar.</div></li>' +
-      '<li class="item-bonus"><span class="item-num">+</span><div><span class="mini-bonus">Bônus</span><b>Guia + videoaula de skills, plugins e repositórios</b>Como usar cada um pra melhorar suas habilidades e competências na sua área.</div></li>' +
+      '<li class="item-bonus"><span class="item-num">+</span><div><span class="mini-bonus">Bônus</span><b>Guia + videoaula de skills, plugins e repositórios</b>O que são, pra que servem e como usar cada um pra melhorar suas habilidades e competências na sua área.</div></li>' +
       "</ul>" + checkout + "</div>" +
       '<div class="card-garantia"><span class="garantia-selo" aria-hidden="true">7<small>dias</small></span>' +
       "<div><h3>Garantia de 7 dias</h3><p>Use, teste e, se não gostar ou não tiver resultado, é só pedir o reembolso em até 7 dias. Devolvemos o seu dinheiro.</p></div></div>" +
