@@ -489,7 +489,7 @@
       merlin(fala) + mapaHtml +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
-      (direto ? '<h1 id="oferta-titulo">' : '<h2 id="oferta-titulo">') + "O Claude prepara suas candidaturas. Você revisa e envia." + (direto ? "</h1>" : "</h2>") +
+      (direto ? '<h1 id="oferta-titulo">' : '<h2 id="oferta-titulo">') + "O Claude consegue a vaga de emprego pra você." + (direto ? "</h1>" : "</h2>") +
       '<div class="video' + (C.videoOfertaUrl ? " tem" : "") + (C.videoVertical ? " vertical" : "") + '">' + video + "</div>" +
       revela + "</section>", "resultado");
     btVoltar.hidden = true;
