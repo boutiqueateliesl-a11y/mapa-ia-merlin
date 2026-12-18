@@ -35,32 +35,35 @@ Se você tiver a planilha `certificados-ia-por-profissao.xlsx`, dá para trocar 
 Abra http://localhost:4173. Para ver um resultado de exemplo sem responder: http://localhost:4173/?demo=1
 Para ver outra área: `?demo=1&area=seo&ia=2` (ids das áreas em `js/dados.js`).
 
-## Salvar leads numa planilha do Google (5 minutos)
+## Leads + e-mail com o mapa (planilha do Google + Resend)
 
+O site manda cada lead para um script seu. O script grava a linha na planilha e envia o Mapa de IA por e-mail, com os links dos 3 certificados e das 3 habilidades. O script está em `automacao/planilha-e-email.gs`.
+
+**1. Resend (envio pelo domínio)**
+1. Crie a conta em resend.com e adicione o domínio `merlincertificados.com.br`.
+2. Ele mostra os registros de DNS. Crie cada um na Locaweb (Zona de DNS → Adicionar Entrada) e clique em verificar no Resend.
+3. Em **API Keys**, crie uma chave com permissão só de envio. Ela começa com `re_`.
+
+**2. Planilha e script**
 1. Crie uma planilha no Google Planilhas. Menu **Extensões → Apps Script**.
-2. Apague o que estiver lá e cole:
+2. Apague o que estiver lá e cole o conteúdo de `automacao/planilha-e-email.gs`.
+3. No topo, cole a chave do Resend em `RESEND_CHAVE` e, se quiser receber as respostas, seu e-mail em `RESPONDER_PARA`.
+4. Teste: escolha a função `testarEnvio` e clique em **Executar**. O Google pede autorização na primeira vez. Deve chegar um e-mail de exemplo na sua conta.
+5. **Implantar → Nova implantação → App da Web**. Executar como: **Eu**. Quem pode acessar: **Qualquer pessoa**.
+6. Copie a URL que termina em `/exec` e cole em `webhookUrl` no `js/config.js`.
 
-```js
-function doPost(e) {
-  var dados = JSON.parse(e.postData.contents);
-  var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(dados.tipo === "evento" ? "eventos" : "leads")
-    || SpreadsheetApp.getActiveSpreadsheet().insertSheet(dados.tipo === "evento" ? "eventos" : "leads");
-  var cab = aba.getLastColumn() ? aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0] : [];
-  Object.keys(dados).forEach(function (k) { if (cab.indexOf(k) < 0) cab.push(k); });
-  aba.getRange(1, 1, 1, cab.length).setValues([cab]);
-  aba.appendRow(cab.map(function (k) { return dados[k] == null ? "" : String(dados[k]); }));
-  return ContentService.createTextOutput("ok");
-}
-```
+Depois de mudar o script, é preciso **Implantar → Gerenciar implantações → editar → Nova versão**, senão a versão antiga continua no ar.
 
-3. **Implantar → Nova implantação → App da Web**. Executar como: **Eu**. Quem pode acessar: **Qualquer pessoa**.
-4. Copie a URL que termina em `/exec` e cole em `webhookUrl` no `js/config.js`.
+**O que fica na planilha**
+- Aba `leads`: data, nome, WhatsApp, e-mail, as respostas das 17 perguntas, os 3 certificados, as 3 habilidades, UTMs e a coluna `email_enviado` (enviado, repetido, falhou).
+- Aba `lista_espera`: quem clicou no botão de compra enquanto não há checkout.
 
-Cada lead vira uma linha com: data, nome, WhatsApp, e-mail, as respostas das 17 perguntas (uma coluna por pergunta, incluindo as 5 notas de 0 a 10), os 3 certificados, as 3 competências e os campos UTM.
-Para usar Make, Zapier ou n8n, é só colar a URL do webhook deles no mesmo campo (o envio é um POST com JSON).
+**Travas do script**
+- Um e-mail por endereço a cada 6 horas e no máximo `LIMITE_POR_DIA` envios por dia.
+- Só aceita links `https` e escapa todo texto, porque a URL do script é pública.
+- A chave do Resend fica só no script. Nunca a coloque no site nem no repositório.
 
-Importante: a página **salva** o lead; ela não dispara WhatsApp nem e-mail. O envio do mapa
-("Pra onde eu mando seu Mapa?") precisa de uma automação sua em cima da planilha/webhook.
+A frase do Merlin "uma cópia já foi pro seu e-mail" só aparece quando `webhookUrl` está preenchido. O nome do canal fica em `copiaEnviadaPor`.
 
 ## Eventos de conversão
 

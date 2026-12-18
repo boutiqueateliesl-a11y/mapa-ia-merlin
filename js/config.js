@@ -31,7 +31,7 @@ window.CONFIG = {
   // Mascote. Se o arquivo não existir, entra o Merlin provisório (assets/merlin.svg).
   // Por onde a cópia do mapa é enviada. O Merlin diz no resultado "uma cópia já foi pro seu WhatsApp".
   // Deixe "" enquanto a automação de envio não estiver ligada de verdade.
-  copiaEnviadaPor: "WhatsApp",
+  copiaEnviadaPor: "e-mail",
   mascote: "assets/merlin-perfil-v1.png",
 
   // Aparece no rodapé da imagem do mapa e no texto de compartilhar.

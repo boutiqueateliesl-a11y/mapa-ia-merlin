@@ -335,6 +335,12 @@
     reg.certificados = m.certificados.map(function (c) { return c.nome; }).join(" | ");
     reg.competencias = m.competencias.map(function (c) { return c.nome + " (" + c.repo + ")"; }).join(" | ");
     reg.pagina = location.origin + location.pathname;
+    // O mapa completo, com os links, pro script montar o e-mail (não vira coluna na planilha).
+    reg.mapa = {
+      titulo: m.titulo,
+      certificados: m.certificados.map(function (c) { return { nome: c.nome, emissor: c.emissor, tempo: c.tempo, pago: !!c.pago, aprende: c.aprende, link: c.link }; }),
+      competencias: m.competencias.map(function (c) { return { nome: c.nome, papel: c.papel, faz: c.faz, link: c.link }; })
+    };
     return Object.assign(reg, utm);
   }
 
@@ -422,7 +428,7 @@
       '<p class="micro"><a href="#mapa" data-mapa="1">Ver meu mapa de novo <span aria-hidden="true">↑</span></a></p></div>';
     var primeiro = (estado.lead.nome || "").trim().split(/\s+/)[0];
     var fala = "Pronto" + (primeiro ? ", " + primeiro : "") + ". Seu mapa está aqui embaixo" +
-      (C.copiaEnviadaPor ? ", e uma cópia já foi pro seu " + C.copiaEnviadaPor + "." : ".");
+      (C.copiaEnviadaPor && C.webhookUrl ? ", e uma cópia já foi pro seu " + C.copiaEnviadaPor + "." : ".");
 
     // Ordem da tela: mapa (certificados e skills) -> fala do Merlin -> oferta.
     mostrar(

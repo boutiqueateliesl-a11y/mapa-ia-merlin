@@ -1,0 +1,163 @@
+/* ============================================================
+   MERLIN · planilha de leads + e-mail com o Mapa de IA
+   Cole este arquivo em: Google Planilhas → Extensões → Apps Script.
+   Ele faz duas coisas a cada lead que o site envia:
+     1) grava uma linha na aba "leads" da planilha;
+     2) manda o Mapa de IA por e-mail, pelo Resend, com os links.
+   Passo a passo completo: LEIA-ME.md, seção "Leads + e-mail".
+   ============================================================ */
+
+// ---- Preencha só estas linhas ----
+var RESEND_CHAVE = "COLE_AQUI_A_CHAVE_DO_RESEND";            // começa com "re_". Nunca coloque essa chave no site.
+var REMETENTE    = "Merlin <merlin@merlincertificados.com.br>"; // precisa ser do domínio verificado no Resend
+var RESPONDER_PARA = "";                                       // seu e-mail, pra receber as respostas. Vazio = sem resposta.
+var SITE         = "https://merlincertificados.com.br/";
+var LIMITE_POR_DIA = 90;                                       // trava de segurança (plano gratuito do Resend: ~100/dia)
+// ----------------------------------
+
+function doPost(e) {
+  var dados;
+  try { dados = JSON.parse(e.postData.contents); } catch (err) { return resposta("json invalido"); }
+  if (!dados || typeof dados !== "object") return resposta("vazio");
+
+  var mapa = dados.mapa; delete dados.mapa;        // o mapa vai no e-mail, não na planilha
+  gravar(dados);
+
+  if (dados.tipo === "lead" && mapa && emailValido(dados.email)) {
+    try {
+      var status = enviarMapa(dados, mapa);
+      anotar(dados, status);
+    } catch (err) { anotar(dados, "erro: " + err); }
+  }
+  return resposta("ok");
+}
+
+function resposta(t) { return ContentService.createTextOutput(t); }
+
+/* ---------- planilha ---------- */
+function abaDe(tipo) {
+  var nome = tipo === "evento" ? "eventos" : tipo === "lista_espera" ? "lista_espera" : "leads";
+  var p = SpreadsheetApp.getActiveSpreadsheet();
+  return p.getSheetByName(nome) || p.insertSheet(nome);
+}
+
+function gravar(dados) {
+  var trava = LockService.getScriptLock(); trava.waitLock(20000);
+  try {
+    var aba = abaDe(dados.tipo);
+    var cab = aba.getLastColumn() ? aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0] : [];
+    Object.keys(dados).forEach(function (k) { if (cab.indexOf(k) < 0) cab.push(k); });
+    aba.getRange(1, 1, 1, cab.length).setValues([cab]);
+    aba.appendRow(cab.map(function (k) { return celula(dados[k]); }));
+  } finally { trava.releaseLock(); }
+}
+
+// Texto que começa com = + - @ viraria fórmula na planilha. O apóstrofo força texto.
+function celula(v) {
+  var t = v == null ? "" : String(v).slice(0, 2000);
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
+}
+
+// Escreve na coluna "email_enviado" da última linha daquele e-mail.
+function anotar(dados, status) {
+  var trava = LockService.getScriptLock(); trava.waitLock(20000);
+  try {
+    var aba = abaDe("lead"), cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0];
+    var col = cab.indexOf("email_enviado") + 1;
+    if (!col) { col = cab.length + 1; aba.getRange(1, col).setValue("email_enviado"); }
+    var colEmail = cab.indexOf("email") + 1, ultima = aba.getLastRow();
+    for (var l = ultima; l > 1 && l > ultima - 30; l--) {
+      if (String(aba.getRange(l, colEmail).getValue()).toLowerCase() === String(dados.email).toLowerCase()) { aba.getRange(l, col).setValue(status); return; }
+    }
+  } finally { trava.releaseLock(); }
+}
+
+/* ---------- e-mail ---------- */
+function emailValido(v) { return typeof v === "string" && v.length < 120 && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(v); }
+
+function enviarMapa(dados, mapa) {
+  var cache = CacheService.getScriptCache(), email = dados.email.toLowerCase();
+  // 1 e-mail por endereço a cada 6 horas: evita envio repetido e uso do script pra spam.
+  if (cache.get("ja:" + email)) return "repetido (não reenviado)";
+  var dia = "dia:" + Utilities.formatDate(new Date(), "America/Sao_Paulo", "yyyyMMdd");
+  var enviados = Number(cache.get(dia) || 0);
+  if (enviados >= LIMITE_POR_DIA) return "limite do dia atingido";
+
+  var nome = String(dados.nome || "").trim().split(/\s+/)[0].slice(0, 30);
+  var corpo = {
+    from: REMETENTE, to: [dados.email],
+    subject: (nome ? nome + ", seu" : "Seu") + " Mapa de IA chegou",
+    html: montarHtml(nome, mapa), text: montarTexto(nome, mapa)
+  };
+  if (RESPONDER_PARA) corpo.reply_to = RESPONDER_PARA;
+
+  var r = UrlFetchApp.fetch("https://api.resend.com/emails", {
+    method: "post", contentType: "application/json", muteHttpExceptions: true,
+    headers: { Authorization: "Bearer " + RESEND_CHAVE }, payload: JSON.stringify(corpo)
+  });
+  var codigo = r.getResponseCode();
+  if (codigo >= 200 && codigo < 300) {
+    cache.put("ja:" + email, "1", 21600);
+    cache.put(dia, String(enviados + 1), 21600);
+    return "enviado " + Utilities.formatDate(new Date(), "America/Sao_Paulo", "dd/MM HH:mm");
+  }
+  return "falhou " + codigo + ": " + r.getContentText().slice(0, 200);
+}
+
+function esc(v) { return String(v == null ? "" : v).slice(0, 300).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+// Só aceita link https, pra ninguém usar o script pra mandar link estranho.
+function linkOk(v) { return typeof v === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s"<>]*)?$/i.test(v) && v.length < 300 ? v : ""; }
+function itens(lista) { return (Array.isArray(lista) ? lista : []).slice(0, 3); }
+
+function montarHtml(nome, mapa) {
+  var roxo = "#7c4dff", creme = "#f6efdc", ouro = "#f5c542", fundo = "#14102a";
+  function botao(link, rotulo) {
+    return link ? '<p style="margin:12px 0 0"><a href="' + esc(link) + '" style="display:inline-block;background:' + ouro + ";color:" + fundo + ';font-weight:800;text-decoration:none;padding:10px 16px;border-radius:10px">' + rotulo + " →</a></p>" : "";
+  }
+  function cartao(titulo, meta, texto, link, rotulo) {
+    return '<div style="background:#1f1840;border:2px solid ' + roxo + ';border-radius:14px;padding:16px;margin:0 0 12px">' +
+      '<p style="margin:0;font-size:18px;font-weight:800;color:' + creme + '">' + titulo + "</p>" +
+      (meta ? '<p style="margin:4px 0 0;font-size:14px;color:' + ouro + '">' + meta + "</p>" : "") +
+      (texto ? '<p style="margin:8px 0 0;font-size:15px;line-height:1.45;color:' + creme + '">' + texto + "</p>" : "") +
+      botao(link, rotulo) + "</div>";
+  }
+  var certs = itens(mapa.certificados).map(function (c, i) {
+    return cartao("0" + (i + 1) + " · " + esc(c.nome), esc(c.emissor) + " · " + esc(c.tempo) + " · " + (c.pago ? "Pago" : "Grátis"),
+      c.aprende ? "<b>O que você aprende:</b> " + esc(c.aprende) : "", linkOk(c.link), "Começar este certificado");
+  }).join("");
+  var comps = itens(mapa.competencias).map(function (c) {
+    return cartao(esc(c.nome), esc(c.papel), c.faz ? "<b>Com o Claude, você consegue:</b> " + esc(c.faz) : "", linkOk(c.link), "Ver como usar");
+  }).join("");
+  function secao(t) { return '<p style="margin:26px 0 12px;font-size:20px;font-weight:800;color:' + creme + '">' + t + "</p>"; }
+
+  return '<div style="background:' + fundo + ';padding:24px 14px;font-family:Montserrat,Arial,Helvetica,sans-serif">' +
+    '<div style="max-width:520px;margin:0 auto">' +
+    '<p style="margin:0;font-size:13px;font-weight:800;letter-spacing:.14em;color:' + roxo + '">MERLIN</p>' +
+    '<p style="margin:10px 0 0;font-size:26px;line-height:1.15;font-weight:800;color:' + creme + '">' + (nome ? esc(nome) + ", este" : "Este") + " é o seu Mapa de IA</p>" +
+    '<p style="margin:10px 0 0;font-size:16px;line-height:1.45;color:' + creme + '">Guarde este e-mail: os links dos seus 3 certificados e das 3 habilidades com o Claude estão aqui.</p>' +
+    secao("Seus 3 certificados") + certs +
+    secao("Bônus: 3 habilidades com o Claude") + comps +
+    '<p style="margin:26px 0 0;font-size:15px;line-height:1.45;color:' + creme + '">Comece pelo 01: é o mais rápido de terminar.</p>' +
+    botao(linkOk(SITE), "Voltar ao site") +
+    '<p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:#a79fc9">Você recebeu este e-mail porque pediu o seu Mapa de IA em ' + esc(SITE.replace(/^https:\/\/|\/$/g, "")) + ". Se não foi você, é só ignorar.</p>" +
+    "</div></div>";
+}
+
+function montarTexto(nome, mapa) {
+  var l = [(nome ? nome + ", este" : "Este") + " é o seu Mapa de IA", "", "SEUS 3 CERTIFICADOS"];
+  itens(mapa.certificados).forEach(function (c, i) { l.push("0" + (i + 1) + " · " + c.nome + " (" + c.emissor + ", " + c.tempo + ", " + (c.pago ? "pago" : "grátis") + ")"); if (linkOk(c.link)) l.push(c.link); l.push(""); });
+  l.push("BÔNUS: 3 HABILIDADES COM O CLAUDE");
+  itens(mapa.competencias).forEach(function (c) { l.push(c.nome); if (linkOk(c.link)) l.push(c.link); l.push(""); });
+  l.push("Comece pelo 01: é o mais rápido de terminar.", SITE);
+  return l.join("\n");
+}
+
+/* ---------- teste: escolha "testarEnvio" no menu de funções e clique em Executar ---------- */
+function testarEnvio() {
+  var para = Session.getActiveUser().getEmail();
+  var status = enviarMapa({ nome: "Teste", email: para }, {
+    certificados: [{ nome: "Certificado de exemplo", emissor: "Anthropic", tempo: "1 hora", pago: false, aprende: "Texto de exemplo.", link: "https://www.anthropic.com/" }],
+    competencias: [{ nome: "Habilidade de exemplo", papel: "Pra sua área", faz: "Texto de exemplo.", link: "https://github.com/anthropics/skills" }]
+  });
+  Logger.log("Para " + para + ": " + status);
+}
