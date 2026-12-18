@@ -402,9 +402,9 @@
       "<p>Ele precisa estar no currículo e no LinkedIn, do jeito certo pra cada vaga. O vídeo mostra como.</p></div>" +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
-      '<h2 id="oferta-titulo">O Merlin deixa cada candidatura sua pronta, com currículo e LinkedIn sob medida pra vaga.</h2><p>Você só revisa e aprova.</p>' +
+      '<h2 id="oferta-titulo">O Merlin entra no seu LinkedIn e corre atrás do emprego por você.</h2><p>Você só revisa e aprova.</p>' +
       '<div class="video">' + video + "</div>" +
-      "<ul><li>Currículo ajustado para cada vaga que você escolher.</li><li>LinkedIn com seus certificados e competências no lugar certo.</li><li>O LinkedIn não permite robô se candidatando por você. Por isso o Claude prepara e quem envia é você.</li></ul>" +
+      "<ul><li>Currículo ajustado para cada vaga que você escolher.</li><li>LinkedIn com seus certificados e competências no lugar certo.</li><li>Nada é enviado sem você aprovar.</li></ul>" +
       checkout +
       '<p class="micro"><a href="#mapa">Seu mapa completo está logo abaixo <span aria-hidden="true">↓</span></a></p></section>' +
       '<section class="mapa" id="mapa" aria-labelledby="mapa-titulo"><h2 class="mapa-titulo" id="mapa-titulo">Seu Mapa de IA</h2>' +
