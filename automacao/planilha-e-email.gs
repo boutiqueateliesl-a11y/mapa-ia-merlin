@@ -20,6 +20,8 @@ function doPost(e) {
   try { dados = JSON.parse(e.postData.contents); } catch (err) { return resposta("json invalido"); }
   if (!dados || typeof dados !== "object") return resposta("vazio");
 
+  if (dados.tipo === "visita") { gravarVisita(dados); return resposta("ok"); }
+
   var mapa = dados.mapa; delete dados.mapa;        // o mapa vai no e-mail, não na planilha
   gravar(dados);
 
@@ -70,6 +72,68 @@ function anotar(dados, status) {
       if (String(aba.getRange(l, colEmail).getValue()).toLowerCase() === String(dados.email).toLowerCase()) { aba.getRange(l, col).setValue(status); return; }
     }
   } finally { trava.releaseLock(); }
+}
+
+/* ---------- funil: uma linha por visita, atualizada conforme a pessoa avança ---------- */
+var COL_VISITA = ["sid", "inicio", "atualizado", "ordem", "etapa", "area", "play", "oferta", "compra", "utm_source", "utm_medium", "utm_campaign", "utm_content", "pagina"];
+var N_PERGUNTAS = 17;
+
+function etapasDoFunil() {
+  var e = ["Abriu a página", "Começou o quiz"];
+  for (var i = 1; i <= N_PERGUNTAS; i++) e.push("Respondeu a pergunta " + i);
+  e.push("Deixou o contato", "Viu o resultado");
+  return e;
+}
+
+function gravarVisita(d) {
+  if (typeof d.sid !== "string" || !/^[a-z0-9]{10,24}$/.test(d.sid)) return;
+  var ordem = Math.floor(Number(d.ordem));
+  if (!(ordem >= 0 && ordem <= N_PERGUNTAS + 3)) return;
+  var sim = function (v) { return v === "sim" ? "sim" : ""; };
+  var agora = Utilities.formatDate(new Date(), "America/Sao_Paulo", "yyyy-MM-dd HH:mm:ss");
+  var trava = LockService.getScriptLock(); trava.waitLock(20000);
+  try {
+    var p = SpreadsheetApp.getActiveSpreadsheet(), aba = p.getSheetByName("visitas");
+    if (!aba) { aba = p.insertSheet("visitas"); aba.getRange(1, 1, 1, COL_VISITA.length).setValues([COL_VISITA]); aba.setFrozenRows(1); }
+    var achou = aba.getLastRow() > 1 ? aba.getRange(2, 1, aba.getLastRow() - 1, 1).createTextFinder(d.sid).matchEntireCell(true).findNext() : null;
+    if (achou) {
+      var l = achou.getRow(), atual = aba.getRange(l, 1, 1, COL_VISITA.length).getValues()[0];
+      var maior = Math.max(Number(atual[3]) || 0, ordem);
+      aba.getRange(l, 3, 1, 7).setValues([[agora, maior, etapasDoFunil()[maior], atual[5] || celula(d.area).slice(0, 30),
+        atual[6] || sim(d.play), atual[7] || sim(d.oferta), atual[8] || sim(d.compra)]]);
+    } else {
+      aba.appendRow([d.sid, agora, agora, ordem, etapasDoFunil()[ordem], celula(d.area).slice(0, 30), sim(d.play), sim(d.oferta), sim(d.compra),
+        celula(d.utm_source).slice(0, 100), celula(d.utm_medium).slice(0, 100), celula(d.utm_campaign).slice(0, 100), celula(d.utm_content).slice(0, 100), celula(d.pagina).slice(0, 100)]);
+    }
+  } finally { trava.releaseLock(); }
+  // Refaz a aba "funil" no máximo a cada 2 minutos.
+  var cache = CacheService.getScriptCache();
+  if (!cache.get("funil_ok")) { cache.put("funil_ok", "1", 120); try { atualizarFunil(); } catch (err) {} }
+}
+
+// Pode rodar na mão também: escolha "atualizarFunil" e clique em Executar.
+function atualizarFunil() {
+  var p = SpreadsheetApp.getActiveSpreadsheet(), v = p.getSheetByName("visitas");
+  var dados = v && v.getLastRow() > 1 ? v.getRange(2, 4, v.getLastRow() - 1, 6).getValues() : [];   // ordem, etapa, area, play, oferta, compra
+  var etapas = etapasDoFunil(), chegou = etapas.map(function () { return 0; }), play = 0, oferta = 0, compra = 0;
+  dados.forEach(function (r) {
+    var o = Math.min(etapas.length - 1, Math.max(0, Number(r[0]) || 0));
+    for (var i = 0; i <= o; i++) chegou[i]++;
+    if (r[3] === "sim") play++; if (r[4] === "sim") oferta++; if (r[5] === "sim") compra++;
+  });
+  var nomes = etapas.concat(["Deu play no vídeo", "Viu a oferta", "Clicou em comprar"]), qtd = chegou.concat([play, oferta, compra]);
+  var total = qtd[0] || 0, linhas = [["Etapa", "Pessoas", "% de quem abriu", "% da etapa anterior", "Saíram nesta etapa"]];
+  nomes.forEach(function (n, i) {
+    var ant = i === 0 ? qtd[0] : (i >= etapas.length ? chegou[etapas.length - 1] : qtd[i - 1]);   // play, oferta e compra comparam com "Viu o resultado"
+    var prox = i < etapas.length - 1 ? qtd[i + 1] : null;
+    linhas.push([n, qtd[i], total ? qtd[i] / total : 0, ant ? qtd[i] / ant : 0, prox == null ? "" : qtd[i] - prox]);
+  });
+  var f = p.getSheetByName("funil") || p.insertSheet("funil", 0);
+  f.clearContents();
+  f.getRange(1, 1, linhas.length, 5).setValues(linhas);
+  f.getRange(2, 3, linhas.length - 1, 2).setNumberFormat("0%");
+  f.getRange(1, 1, 1, 5).setFontWeight("bold"); f.setFrozenRows(1); f.autoResizeColumns(1, 5);
+  f.getRange(linhas.length + 2, 1).setValue("Atualizado em " + Utilities.formatDate(new Date(), "America/Sao_Paulo", "dd/MM/yyyy HH:mm") + ". Cada visita conta uma vez, na etapa mais longe que chegou.");
 }
 
 /* ---------- e-mail ---------- */
