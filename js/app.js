@@ -411,8 +411,8 @@
       '<div class="card-oferta"><p class="card-rotulo">O que você recebe</p>' +
       "<h3>Método Merlin: candidaturas com o Claude</h3>" +
       '<ul class="itens">' +
-      '<li><span class="item-num">1</span><div><b>Skill 1 · Currículo</b>O Claude te faz perguntas, pesquisa as vagas que combinam com você e cria ou melhora o seu currículo com a fórmula XYZ do Google. E deixa o seu LinkedIn mais forte: título, sobre e experiências.</div></li>' +
-      '<li><span class="item-num">2</span><div><b>Skill 2 · Candidaturas</b>Com o Claude no Chrome, ele encontra as vagas certas e preenche cada candidatura, adaptando o currículo e a mensagem. Antes de enviar, mostra um resumo e espera o seu ok.</div></li>' +
+      '<li><span class="item-num">1</span><div><b>Skill 1 · Currículo</b>Você sai com um currículo novo, com as palavras-chave que o robô de seleção procura e os seus resultados em números. E com um LinkedIn que faz o recrutador te achar.</div></li>' +
+      '<li><span class="item-num">2</span><div><b>Skill 2 · Candidaturas</b>Você se candidata a várias vagas no tempo de uma, cada uma com currículo e mensagem sob medida. Sem preencher formulário: você só confere o resumo e dá o ok.</div></li>' +
       '<li><span class="item-num">▶</span><div><b>Videoaula passo a passo</b>Mostrando cada clique. Você só responde o que o Claude perguntar.</div></li>' +
       "</ul>" + checkout + "</div>" +
       '<div class="card-garantia"><span class="garantia-selo" aria-hidden="true">7<small>dias</small></span>' +
