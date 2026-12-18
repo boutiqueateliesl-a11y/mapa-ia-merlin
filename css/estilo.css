@@ -220,6 +220,9 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .oferta .itens li { display: flex; gap: 12px; align-items: flex-start; margin: 0; font-size: 16px; line-height: 1.45; color: var(--creme-suave); }
 .oferta .itens b { display: block; margin-bottom: 2px; font-weight: 900; font-size: 18px; color: var(--creme); }
 .item-num { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--roxo); color: var(--creme); font-weight: 900; font-size: 17px; display: grid; place-items: center; }
+.oferta .itens .item-bonus { padding-top: 14px; border-top: 2px dashed var(--ouro); }
+.item-bonus .item-num { background: var(--ouro); color: var(--fundo); }
+.mini-bonus { display: block; margin-bottom: 2px; font-weight: 900; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ouro); }
 .card-garantia { margin-top: 16px; padding: 18px; border-radius: 18px; background: var(--roxo-fraco); border: 2px dashed var(--ouro); display: flex; gap: 14px; align-items: center; }
 .garantia-selo { flex: none; width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--ouro); color: var(--ouro); font-weight: 900; font-size: 28px; line-height: 1; display: grid; place-content: center; text-align: center; }
 .garantia-selo small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
