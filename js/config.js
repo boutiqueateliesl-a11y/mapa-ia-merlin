@@ -15,7 +15,7 @@ window.CONFIG = {
   ofertaUrl: "#oferta",
 
   // Botão dentro do bloco da oferta (checkout). Vazio = botão fica como "em breve".
-  checkoutUrl: "https://pay.kiwify.com.br/Fn8eihf",
+  checkoutUrl: "https://pay.cakto.com.br/3ahw3w8_1418299",
   precoOferta: "R$ 27",
 
   // Vídeo do mini VSL (URL de embed do YouTube/Vimeo/Panda). Vazio = placeholder.
