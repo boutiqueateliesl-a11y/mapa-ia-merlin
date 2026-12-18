@@ -208,6 +208,7 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .fecho { margin-top: 16px; font-weight: 900; font-size: 20px; line-height: 1.25; text-wrap: balance; }
 .carta .texto b { color: var(--ouro); }
 .res-titulo { scroll-margin-top: 16px; }
+.merlin.meio { margin-top: 40px; }
 .virada { margin-top: 36px; }
 .virada h2 { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 8px; text-wrap: balance; }
 .virada p { font-size: 18px; color: var(--creme-suave); }

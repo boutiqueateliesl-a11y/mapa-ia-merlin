@@ -403,7 +403,7 @@
     var fala = "Pronto" + (primeiro ? ", " + primeiro : "") + ". Seu mapa está aqui embaixo" +
       (C.copiaEnviadaPor ? ", e uma cópia já foi pro seu " + C.copiaEnviadaPor + "." : ".");
 
-    // Ordem da tela: mapa (certificados e skills) -> o que ela contou -> ponte -> oferta.
+    // Ordem da tela: mapa (certificados e skills) -> fala do Merlin -> oferta.
     mostrar(
       merlin(fala) +
       '<h1 class="res-titulo" id="mapa">' + esc(m.titulo) + "</h1>" +
@@ -411,9 +411,7 @@
       '<div class="cartas">' + m.certificados.map(cartaCert).join("") + "</div>" +
       '<h2 class="secao">Suas 3 skills do Claude</h2><p class="secao-sub">Pra usar já na semana que vem no seu trabalho.</p>' +
       '<div class="cartas">' + m.competencias.map(cartaComp).join("") + "</div>" +
-      diagnostico() +
-      '<div class="virada"><h2>Certificado que o recrutador não vê não conta.</h2>' +
-      "<p>Ele precisa estar no currículo e no LinkedIn, do jeito certo pra cada vaga. É aqui que a maioria trava.</p></div>" +
+      merlin("O certificado e as suas habilidades com IA têm que estar do jeito certo pra cada vaga. É aqui que a maioria trava.").replace(' id="fala" aria-live="polite"', "").replace('class="merlin"', 'class="merlin meio"') +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
       '<h2 id="oferta-titulo">O Claude prepara suas candidaturas. Você revisa e envia.</h2>' +
