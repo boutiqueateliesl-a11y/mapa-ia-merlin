@@ -311,7 +311,7 @@
     estado.lead = { nome: nome, whatsapp: fone, email: email };
     estado.mapa = window.Logica.montarMapa(estado.r, nome);
     var registro = montarRegistro();
-    try { localStorage.setItem("merlin_ultimo_lead", JSON.stringify(registro)); } catch (err) {}
+    try { localStorage.removeItem("merlin_ultimo_lead"); } catch (err) {} // apaga a cópia que versões antigas deixavam no navegador
     if (C.webhookUrl) postar(C.webhookUrl, registro);
     else console.info("[Merlin] webhookUrl vazio em js/config.js. Lead não enviado:", registro);
     evento("lead_capturado", { area: (estado.r.areas || []).join(",") });
