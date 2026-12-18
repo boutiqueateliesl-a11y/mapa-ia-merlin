@@ -360,6 +360,7 @@
   function cartaComp(c, n) {
     var faz = c.faz ? c.faz.charAt(0).toLowerCase() + c.faz.slice(1) : "";
     return '<article class="carta claude" style="--n:' + (n + 3) + '"><div class="carta-topo"><span class="tag-claude">' + esc(c.tipoClaude) + "</span></div>" +
+      (c.papel ? '<p class="papel">' + esc(c.papel) + "</p>" : "") +
       "<h3>" + esc(c.nome) + "</h3>" +
       '<p class="repo">' + esc(c.repo) + "</p>" +
       '<p class="meta"><span aria-hidden="true">★ </span>' + esc(c.estrelas) + "</p>" +
@@ -428,7 +429,7 @@
       '<h1 class="res-titulo" id="mapa">' + esc(m.titulo) + "</h1>" +
       '<h2 class="secao">Seus 3 certificados</h2><p class="secao-sub">Os que mais pesam pro seu perfil. O resto pode esperar.</p>' +
       '<div class="cartas">' + m.certificados.map(cartaCert).join("") + "</div>" +
-      '<p class="bonus">Bônus</p><h2 class="bonus-titulo">E mais: 3 habilidades com o Claude pra praticar junto</h2>' +
+      '<p class="bonus">Bônus</p><h2 class="bonus-titulo">E mais: 3 habilidades com o Claude pra enriquecer as competências do seu currículo e do seu LinkedIn</h2>' +
       '<p class="secao-sub">Skills, plugins e repositórios que colocam o Claude pra trabalhar na sua área. É o que mostra que você usa IA de verdade, além do certificado.</p>' +
       '<div class="cartas">' + m.competencias.map(cartaComp).join("") + "</div>" +
       merlin("O certificado e as suas habilidades com IA têm que estar do jeito certo pra cada vaga. É aqui que a maioria trava.").replace(' id="fala" aria-live="polite"', "").replace('class="merlin"', 'class="merlin meio"') +

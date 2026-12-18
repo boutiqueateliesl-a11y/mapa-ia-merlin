@@ -93,11 +93,17 @@
     var ordem = [];
     while (resto.length && ordem.length < 3 + EXTRAS) {
       var melhor = null;
-      // 1ª carta: sempre da área principal. 2ª carta: de qualquer área marcada. 3ª: livre.
-      var permitidas = ordem.length === 0 ? cats1 : ordem.length === 1 ? cats : null;
-      if (permitidas && !resto.some(function (x) { return permitidas.indexOf(x.c.cat) >= 0; })) permitidas = null;
+      // As 3 cartas se completam, cada uma de uma categoria diferente:
+      // 1ª: da área principal. 2ª: de uma área vizinha (outra área marcada ou de apoio). 3ª: a base de Claude.
+      var n = ordem.length, usadas = ordem.slice(0, 3).map(function (e) { return e.cat; });
+      var permitidas = n === 0 ? cats1 : n === 1 ? cats.concat(apoio) : n === 2 ? ["base"] : null;
+      function serve(c) {
+        if (n > 2) return true;
+        return permitidas.indexOf(c.cat) >= 0 && usadas.indexOf(c.cat) < 0 && !(n === 2 && c.tipo === "L");
+      }
+      if (permitidas && !resto.some(function (x) { return serve(x.c); })) permitidas = null;
       resto.forEach(function (x) {
-        if (permitidas && permitidas.indexOf(x.c.cat) < 0) return;
+        if (permitidas && !serve(x.c)) return;
         var s = x.s, dono = x.c.id.split("/")[0];
         ordem.forEach(function (e) {
           if (e.cat === x.c.cat) s += p.mesmaCat;
@@ -144,7 +150,8 @@
       };
     });
 
-    var ordem = ordenarCompetencias(r).map(function (c) { return verComp(c, r); });
+    var PAPEIS = ["Pra sua área", "Pra ampliar o que você faz", "A base que sustenta as outras duas"];
+    var ordem = ordenarCompetencias(r).map(function (c, i) { var v = verComp(c, r); v.papel = PAPEIS[i] || ""; return v; });
 
     return {
       titulo: (nome ? nome.trim().split(/\s+/)[0] + ", este" : "Este") + " é o seu Mapa de IA",

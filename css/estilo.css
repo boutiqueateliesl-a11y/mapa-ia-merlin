@@ -206,6 +206,7 @@ a.marca { text-decoration: none; padding: 12px 0 12px 12px; }
 .diag span { display: block; margin-top: 4px; font-size: 16px; color: var(--creme-suave); }
 .bonus { display: inline-block; margin: 40px 0 10px; padding: 5px 12px; border-radius: 999px; background: var(--ouro); color: var(--fundo); font-weight: 900; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
 .bonus-titulo { font-weight: 900; font-size: 26px; line-height: 1.15; margin-bottom: 14px; text-wrap: balance; }
+.papel { margin-top: 10px; font-weight: 900; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--ouro); }
 .tag-claude { padding: 4px 10px; border-radius: 999px; border: 2px solid var(--ouro); color: var(--ouro); font-weight: 900; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
 .carta.claude { border-color: var(--ouro); }
 .repo { margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--creme-suave); overflow-wrap: anywhere; }
