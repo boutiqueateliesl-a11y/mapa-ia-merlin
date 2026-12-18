@@ -20,6 +20,8 @@ window.CONFIG = {
 
   // Vídeo do mini VSL (URL de embed do YouTube/Vimeo/Panda). Vazio = placeholder.
   videoOfertaUrl: "https://player-vz-4178b429-77f.tv.pandavideo.com.br/embed/?v=e6ba522a-9e8a-4824-9c23-05f049c50ef9&controls=play-large,play,volume,fullscreen", // link de incorporação (embed) do vídeo
+  // A oferta (o que recebe, botão e garantia) só aparece quando o vídeo chega neste segundo. 0 = aparece desde o início.
+  ofertaAposSegundos: 33, // 33s = quando o vídeo começa a falar da Skill 2
   videoVertical: true, // true = vídeo em pé (9:16) · false = deitado (16:9)
 
   // Rastreamento (opcional). Preencha só o que usar.

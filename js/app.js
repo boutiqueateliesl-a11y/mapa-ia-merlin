@@ -399,10 +399,25 @@
     var video = C.videoOfertaUrl
       ? '<iframe src="' + esc(C.videoOfertaUrl) + '" title="Vídeo da oferta" loading="lazy" allow="accelerometer; gyroscope; autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>'
       : "Espaço do vídeo (mini VSL)";
+    // Botão de compra. Sem checkoutUrl em js/config.js, o clique só registra o interesse.
     var checkout = C.checkoutUrl
-      ? '<a class="botao" data-checkout="1" href="' + esc(comUtm(C.checkoutUrl)) + '">Quero minhas candidaturas prontas · ' + esc(C.precoOferta) + "</a>"
-      : '<button type="button" class="botao" data-lista="1">Quero entrar na lista · ' + esc(C.precoOferta) + " no lançamento</button>" +
-        '<p class="micro" id="lista-aviso" role="status">Avisamos quando abrir. Quem terminou o quiz entra primeiro.</p>';
+      ? '<a class="botao" data-checkout="1" href="' + esc(comUtm(C.checkoutUrl)) + '">Quero entrar agora · ' + esc(C.precoOferta) + "</a>" +
+        '<p class="micro">Dá pra começar ainda hoje.</p>'
+      : '<button type="button" class="botao" data-lista="1">Quero entrar agora · ' + esc(C.precoOferta) + "</button>" +
+        '<p class="micro" id="lista-aviso" role="status">Dá pra começar ainda hoje.</p>';
+    // Oferta e garantia: ficam escondidas até a metade do vídeo (ofertaAposSegundos em js/config.js).
+    var espera = C.videoOfertaUrl && C.ofertaAposSegundos > 0;
+    var revela = '<div class="revela" id="revela"' + (espera ? " hidden" : "") + ">" +
+      '<div class="card-oferta"><p class="card-rotulo">O que você recebe</p>' +
+      "<h3>Método Merlin: candidaturas com o Claude</h3>" +
+      '<ul class="itens">' +
+      '<li><span class="item-num">1</span><div><b>Skill 1 · Currículo</b>O Claude te faz perguntas, pesquisa as vagas que combinam com você e cria ou melhora o seu currículo com a fórmula XYZ do Google. E deixa o seu LinkedIn mais forte: título, sobre e experiências.</div></li>' +
+      '<li><span class="item-num">2</span><div><b>Skill 2 · Candidaturas</b>Com o Claude no Chrome, ele encontra as vagas certas e preenche cada candidatura, adaptando o currículo e a mensagem. Antes de enviar, mostra um resumo e espera o seu ok.</div></li>' +
+      '<li><span class="item-num">▶</span><div><b>Videoaula passo a passo</b>Mostrando cada clique. Você só responde o que o Claude perguntar.</div></li>' +
+      "</ul>" + checkout + "</div>" +
+      '<div class="card-garantia"><span class="garantia-selo" aria-hidden="true">7<small>dias</small></span>' +
+      "<div><h3>Garantia de 7 dias</h3><p>Use, teste e, se não gostar ou não tiver resultado, é só pedir o reembolso em até 7 dias. Devolvemos o seu dinheiro.</p></div></div>" +
+      '<p class="micro"><a href="#mapa" data-mapa="1">Ver meu mapa de novo <span aria-hidden="true">↑</span></a></p></div>';
     var primeiro = (estado.lead.nome || "").trim().split(/\s+/)[0];
     var fala = "Pronto" + (primeiro ? ", " + primeiro : "") + ". Seu mapa está aqui embaixo" +
       (C.copiaEnviadaPor ? ", e uma cópia já foi pro seu " + C.copiaEnviadaPor + "." : ".");
@@ -421,14 +436,43 @@
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
       '<h2 id="oferta-titulo">O Claude prepara suas candidaturas. Você revisa e envia.</h2>' +
       '<div class="video' + (C.videoOfertaUrl ? " tem" : "") + (C.videoVertical ? " vertical" : "") + '">' + video + "</div>" +
-      "<ul><li>Currículo reescrito pra cada vaga que você escolher, destacando os certificados que ela pede</li>" +
-      "<li>LinkedIn com seus certificados e competências onde o recrutador olha primeiro</li>" +
-      "<li>Você continua no controle: o Claude prepara tudo e quem envia é você, do jeito que o LinkedIn permite</li></ul>" +
-      checkout +
-      '<p class="micro"><a href="#mapa" data-mapa="1">Ver meu mapa de novo <span aria-hidden="true">↑</span></a></p></section>', "resultado");
+      revela + "</section>", "resultado");
     btVoltar.hidden = true;
     inventario(6, true);
+    if (espera) esperarVideo();
     evento("resultado_visto", { area: (estado.r.areas || []).join(","), certificados: m.certificados.length, competencias: m.competencias.length });
+  }
+
+  // Mostra a oferta quando o vídeo chega em C.ofertaAposSegundos.
+  // 1) O player do Panda avisa o tempo por mensagem (panda_timeupdate).
+  // 2) Reserva: se o aviso não vier, conta o tempo a partir do primeiro toque no player.
+  var videoOuvindo = false, videoRelogio = null;
+  function mostrarOferta() {
+    var r = document.getElementById("revela"); if (!r || !r.hidden) return;
+    r.hidden = false; r.classList.add("entrou");
+    try { sessionStorage.setItem("merlin_oferta_vista", "1"); } catch (e) {}
+    evento("oferta_revelada", {});
+  }
+  function esperarVideo() {
+    try { if (sessionStorage.getItem("merlin_oferta_vista")) { mostrarOferta(); return; } } catch (e) {}
+    if (videoOuvindo) return; videoOuvindo = true;
+    window.addEventListener("message", function (e) {
+      if (!/pandavideo\.com/.test(e.origin || "")) return;
+      var d = e.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (err) { return; } }
+      if (!d) return;
+      if (/^panda_/.test(d.message || "")) { estado.videoTempo = true; if (videoRelogio) { clearTimeout(videoRelogio); videoRelogio = null; } }
+      if (d.message === "panda_play" && !estado.videoPlay) { estado.videoPlay = true; evento("video_play", {}); }
+      if (d.message === "panda_timeupdate") {
+        estado.videoTempo = true; if (videoRelogio) { clearTimeout(videoRelogio); videoRelogio = null; }
+        if (Number(d.currentTime) >= C.ofertaAposSegundos) mostrarOferta();
+      }
+      if (d.message === "panda_ended") mostrarOferta();
+    });
+    window.addEventListener("blur", function () {
+      var a = document.activeElement;
+      if (!a || a.tagName !== "IFRAME" || estado.videoTempo || videoRelogio) return;
+      videoRelogio = setTimeout(mostrarOferta, C.ofertaAposSegundos * 1000);
+    });
   }
 
   // Lista de espera da oferta: marca o interesse de quem já deixou o contato no quiz.
@@ -437,8 +481,8 @@
     var reg = Object.assign({ tipo: "lista_espera", data: new Date().toISOString(), nome: estado.lead.nome, whatsapp: estado.lead.whatsapp, email: estado.lead.email, pagina: location.origin + location.pathname }, utm);
     if (C.webhookUrl) postar(C.webhookUrl, reg);
     else console.info("[Merlin] webhookUrl vazio em js/config.js. Lista de espera não enviada:", reg);
-    botao.disabled = true; botao.textContent = "Você está na lista ✓";
-    var aviso = document.getElementById("lista-aviso"); if (aviso) aviso.textContent = "Anotado. Avisamos você quando abrir.";
+    botao.disabled = true; botao.textContent = "Interesse registrado ✓";
+    var aviso = document.getElementById("lista-aviso"); if (aviso) aviso.textContent = "Anotado. O pagamento ainda não está ligado; avisamos você quando abrir.";
   }
 
   function comUtm(url) {
