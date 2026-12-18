@@ -236,6 +236,8 @@
 
     if (alvo.id === "baixar") { baixar(); return; }
     if (alvo.id === "compartilhar") { compartilhar(); return; }
+    if (alvo.dataset.lista) { entrarNaLista(alvo); return; }
+    if (alvo.dataset.mapa) { e.preventDefault(); var topo = document.getElementById("mapa"); if (topo) topo.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth" }); return; }
     if (alvo.dataset.oferta) { e.preventDefault(); irParaOferta(); return; }
     if (alvo.dataset.checkout) { evento("clique_checkout"); return; }
     if (alvo.dataset.carta) { evento("clique_carta", { item: alvo.dataset.carta }); }
@@ -345,35 +347,39 @@
     setTimeout(telaResultado, semMovimento ? 1200 : 2600);
   }
 
+  function doisDigitos(n) { return (n < 10 ? "0" : "") + n; }
+  // Cartas do mapa: sem link pra fora da página, pra pessoa seguir até a oferta.
   function cartaCert(c, n) {
-    return '<article class="carta" style="--n:' + n + '"><div class="carta-topo"><span class="num">' + (n + 1) + '</span><span class="emissor">' + esc(c.emissor) + "</span>" +
+    return '<article class="carta" style="--n:' + n + '"><div class="carta-topo"><span class="num">' + doisDigitos(n + 1) + "</span>" +
       (c.selo ? '<span class="selo">' + esc(c.selo) + "</span>" : "") + "</div>" +
       "<h3>" + esc(c.nome) + "</h3>" +
-      '<p class="meta">' + esc(c.tempo) + " · " + (c.pago ? "Pago" : "Grátis") + "</p>" +
-      '<p class="texto"><b>Por que pra você:</b> ' + esc(c.porque) + "</p>" +
-      '<a class="link" data-carta="' + esc(c.nome) + '" href="' + esc(c.link) + '" target="_blank" rel="noopener">Ver no site oficial <span aria-hidden="true">→</span><span class="sr"> (abre em nova aba)</span></a></article>';
+      '<p class="meta">' + esc(c.emissor) + " · " + esc(c.tempo) + " · " + (c.pago ? "Pago" : "Grátis") + "</p>" +
+      '<p class="texto"><b>Por que conta:</b> ' + esc(c.gancho || c.porque) + "</p>" +
+      (c.aprende ? '<p class="texto"><b>O que você aprende:</b> ' + esc(c.aprende) + "</p>" : "") + "</article>";
   }
   function cartaComp(c, n) {
-    return '<article class="carta" style="--n:' + (n + 3) + '"><div class="carta-topo"><span class="num">' + (n + 4) + '</span><span class="emissor">' + esc(c.tipo) + "</span></div>" +
-      "<h3>" + esc(c.nome) + "</h3>" +
-      '<p class="meta"><span aria-hidden="true">★ </span>' + esc(c.estrelas) + "</p>" +
-      '<p class="texto">' + esc(c.resumo) + "</p>" +
-      '<p class="texto"><b>Você vai conseguir:</b> ' + esc(c.faz) + "</p>" +
-      '<a class="link" data-carta="' + esc(c.nome) + '" href="' + esc(c.link) + '" target="_blank" rel="noopener">Abrir no GitHub <span aria-hidden="true">→</span><span class="sr"> (abre em nova aba)</span></a></article>';
+    return '<article class="carta" style="--n:' + (n + 3) + '"><h3>' + esc(c.nome) + "</h3>" +
+      '<p class="texto"><b>O que é:</b> ' + esc(c.resumo) + "</p>" +
+      '<p class="texto"><b>Por que vale:</b> ' + esc(c.faz) + "</p></article>";
   }
 
   // Diagnóstico: devolve pra pessoa o que ela mesma respondeu (notas de 0 a 10 e candidaturas).
   var CANDIDATURAS = { "0": "Nenhuma vaga", "1a5": "1 a 5 vagas", "6a20": "6 a 20 vagas", "20mais": "Mais de 20 vagas" };
   function diagnostico() {
     var r = estado.r, itens = [];
-    function nota(v) { return v != null && v !== "" ? esc(v) + " de 10" : ""; }
-    if (nota(r.nota_curriculo_mostra)) itens.push([nota(r.nota_curriculo_mostra), "é quanto o seu currículo e o seu LinkedIn mostram do que você sabe de IA."]);
-    if (CANDIDATURAS[r.candidaturas]) itens.push([CANDIDATURAS[r.candidaturas], "é em quantas você se candidatou nos últimos 30 dias."]);
-    if (nota(r.nota_ia_pesa)) itens.push([nota(r.nota_ia_pesa), "é o peso que você acha que a IA vai ter na sua próxima contratação."]);
+    function tem(v) { return v != null && v !== ""; }
+    var x = r.nota_ia_pesa, y = r.nota_curriculo_mostra;
+    if (tem(x)) itens.push([esc(x) + " de 10", "é o peso que você acha que a IA vai ter na sua próxima contratação."]);
+    if (tem(y)) itens.push([esc(y) + " de 10", "é quanto o seu currículo e o seu LinkedIn mostram disso hoje."]);
+    if (CANDIDATURAS[r.candidaturas]) itens.push([CANDIDATURAS[r.candidaturas], "foi em quantas você se candidatou nos últimos 30 dias."]);
     if (!itens.length) return "";
+    var fecho = "";
+    if (tem(x) && tem(y)) fecho = Number(x) > Number(y)
+      ? "A diferença entre " + esc(x) + " e " + esc(y) + " é o que separa você das entrevistas."
+      : "Você já mostra o que sabe. Agora é mostrar o certificado certo pra cada vaga.";
     return '<h2 class="secao">O que você me contou</h2><ul class="diag">' + itens.map(function (i) {
       return "<li><b>" + i[0] + "</b><span>" + i[1] + "</span></li>";
-    }).join("") + "</ul>";
+    }).join("") + "</ul>" + (fecho ? '<p class="fecho">' + fecho + "</p>" : "");
   }
 
   function blocoMais(m) {
@@ -391,33 +397,45 @@
       : "Espaço do vídeo (mini VSL)";
     var checkout = C.checkoutUrl
       ? '<a class="botao" data-checkout="1" href="' + esc(comUtm(C.checkoutUrl)) + '">Quero minhas candidaturas prontas · ' + esc(C.precoOferta) + "</a>"
-      : '<button type="button" class="botao" disabled>Em breve · ' + esc(C.precoOferta) + "</button>";
+      : '<button type="button" class="botao" data-lista="1">Quero entrar na lista · ' + esc(C.precoOferta) + " no lançamento</button>" +
+        '<p class="micro" id="lista-aviso" role="status">Avisamos quando abrir. Quem terminou o quiz entra primeiro.</p>';
+    var primeiro = (estado.lead.nome || "").trim().split(/\s+/)[0];
+    var fala = "Pronto" + (primeiro ? ", " + primeiro : "") + ". Seu mapa está aqui embaixo" +
+      (C.copiaEnviadaPor ? ", e uma cópia já foi pro seu " + C.copiaEnviadaPor + "." : ".");
 
-    // Ordem da tela: diagnóstico (respostas dela) -> virada -> vídeo e oferta -> mapa completo -> ponte de volta ao vídeo.
+    // Ordem da tela: mapa (certificados e skills) -> o que ela contou -> ponte -> oferta.
     mostrar(
-      merlin(C.mapaPorEmail ? "Já enviei seu mapa pro seu e-mail. Antes, olha isso." : "Seu mapa está pronto. Antes, olha isso.") +
-      '<h1 class="res-titulo">' + esc(m.titulo) + "</h1>" +
+      merlin(fala) +
+      '<h1 class="res-titulo" id="mapa">' + esc(m.titulo) + "</h1>" +
+      '<h2 class="secao">Seus 3 certificados</h2><p class="secao-sub">Os que mais pesam pro seu perfil. O resto pode esperar.</p>' +
+      '<div class="cartas">' + m.certificados.map(cartaCert).join("") + "</div>" +
+      '<h2 class="secao">Suas 3 skills do Claude</h2><p class="secao-sub">Pra usar já na semana que vem no seu trabalho.</p>' +
+      '<div class="cartas">' + m.competencias.map(cartaComp).join("") + "</div>" +
       diagnostico() +
       '<div class="virada"><h2>Certificado que o recrutador não vê não conta.</h2>' +
-      "<p>Ele precisa estar no currículo e no LinkedIn, do jeito certo pra cada vaga. O vídeo mostra como.</p></div>" +
+      "<p>Ele precisa estar no currículo e no LinkedIn, do jeito certo pra cada vaga. É aqui que a maioria trava.</p></div>" +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
       '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
-      '<h2 id="oferta-titulo">O Merlin entra no seu LinkedIn e consegue o emprego pra você.</h2><p>Você só revisa e aprova.</p>' +
+      '<h2 id="oferta-titulo">O Claude prepara suas candidaturas. Você revisa e envia.</h2>' +
       '<div class="video">' + video + "</div>" +
-      "<ul><li>Currículo ajustado para cada vaga que você escolher.</li><li>LinkedIn com seus certificados e competências no lugar certo.</li><li>Nada é enviado sem você aprovar.</li></ul>" +
+      "<ul><li>Currículo reescrito pra cada vaga que você escolher, destacando os certificados que ela pede</li>" +
+      "<li>LinkedIn com seus certificados e competências onde o recrutador olha primeiro</li>" +
+      "<li>Você continua no controle: o Claude prepara tudo e quem envia é você, do jeito que o LinkedIn permite</li></ul>" +
       checkout +
-      '<p class="micro"><a href="#mapa">Seu mapa completo está logo abaixo <span aria-hidden="true">↓</span></a></p></section>' +
-      '<section class="mapa" id="mapa" aria-labelledby="mapa-titulo"><h2 class="mapa-titulo" id="mapa-titulo">Seu Mapa de IA</h2>' +
-      '<p class="res-frase">' + esc(m.frase) + "</p>" +
-      '<h3 class="secao">3 certificados</h3><div class="cartas">' + m.certificados.map(cartaCert).join("") + "</div>" +
-      '<h3 class="secao">3 competências com Claude</h3><div class="cartas">' + m.competencias.map(cartaComp).join("") + "</div>" + blocoMais(m) +
-      '<div class="compartilhar"><button type="button" class="botao secundario" id="baixar">Baixar meu mapa (imagem)</button>' +
-      '<button type="button" class="botao secundario" id="compartilhar">Compartilhar</button></div></section>' +
-      '<div class="ponte"><h2>Agora o próximo passo é colocar isso nas suas candidaturas.</h2>' +
-      '<a class="botao" data-oferta="1" href="' + esc(comUtm(C.ofertaUrl)) + '">Ver o vídeo</a></div>', "resultado");
+      '<p class="micro"><a href="#mapa" data-mapa="1">Ver meu mapa de novo <span aria-hidden="true">↑</span></a></p></section>', "resultado");
     btVoltar.hidden = true;
     inventario(6, true);
     evento("resultado_visto", { area: (estado.r.areas || []).join(","), certificados: m.certificados.length, competencias: m.competencias.length });
+  }
+
+  // Lista de espera da oferta: marca o interesse de quem já deixou o contato no quiz.
+  function entrarNaLista(botao) {
+    evento("entrou_lista", { area: (estado.r.areas || []).join(",") });
+    var reg = Object.assign({ tipo: "lista_espera", data: new Date().toISOString(), nome: estado.lead.nome, whatsapp: estado.lead.whatsapp, email: estado.lead.email, pagina: location.origin + location.pathname }, utm);
+    if (C.webhookUrl) postar(C.webhookUrl, reg);
+    else console.info("[Merlin] webhookUrl vazio em js/config.js. Lista de espera não enviada:", reg);
+    botao.disabled = true; botao.textContent = "Você está na lista ✓";
+    var aviso = document.getElementById("lista-aviso"); if (aviso) aviso.textContent = "Anotado. Avisamos você quando abrir.";
   }
 
   function comUtm(url) {

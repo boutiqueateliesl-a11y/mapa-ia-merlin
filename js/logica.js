@@ -138,7 +138,7 @@
         : "Sua força é " + forca.nome + ". " + c.gancho;
       return {
         nome: c.nome, emissor: c.emissor, tempo: c.tempo, pago: c.pago, link: c.link,
-        selo: i === 0 && c.horas <= 2 ? "Termine hoje" : "", porque: porque
+        selo: i === 0 && c.horas <= 2 ? "Termine hoje" : "", porque: porque, gancho: c.gancho, aprende: c.aprende || ""
       };
     });
 

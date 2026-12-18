@@ -26,9 +26,9 @@ window.CONFIG = {
   metaPixelId: "",  // ex.: "1234567890"
 
   // Mascote. Se o arquivo não existir, entra o Merlin provisório (assets/merlin.svg).
-  // true = o Merlin diz no resultado que já enviou o mapa por e-mail.
-  // Só deixe true se a automação de e-mail estiver ligada de verdade (webhookUrl + disparo).
-  mapaPorEmail: true,
+  // Por onde a cópia do mapa é enviada. O Merlin diz no resultado "uma cópia já foi pro seu WhatsApp".
+  // Deixe "" enquanto a automação de envio não estiver ligada de verdade.
+  copiaEnviadaPor: "WhatsApp",
   mascote: "assets/merlin-perfil-v1.png",
 
   // Aparece no rodapé da imagem do mapa e no texto de compartilhar.
