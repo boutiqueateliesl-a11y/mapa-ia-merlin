@@ -105,10 +105,27 @@ function gravarVisita(d) {
       aba.appendRow([d.sid, agora, agora, ordem, etapasDoFunil()[ordem], celula(d.area).slice(0, 30), sim(d.play), sim(d.oferta), sim(d.compra),
         celula(d.utm_source).slice(0, 100), celula(d.utm_medium).slice(0, 100), celula(d.utm_campaign).slice(0, 100), celula(d.utm_content).slice(0, 100), celula(d.pagina).slice(0, 100)]);
     }
+    if (sim(d.play) || sim(d.oferta) || sim(d.compra)) marcarLead(p, d.sid, sim(d.play), sim(d.oferta), sim(d.compra));
   } finally { trava.releaseLock(); }
   // Refaz a aba "funil" no máximo a cada 2 minutos.
   var cache = CacheService.getScriptCache();
   if (!cache.get("funil_ok")) { cache.put("funil_ok", "1", 120); try { atualizarFunil(); } catch (err) {} }
+}
+
+// Escreve no lead (aba "leads") se a pessoa deu play, viu a oferta e clicou em comprar. Liga pelo código da visita (sid).
+function marcarLead(p, sid, play, oferta, compra) {
+  var aba = p.getSheetByName("leads");
+  if (!aba || aba.getLastRow() < 2) return;
+  var cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0], colSid = cab.indexOf("sid") + 1;
+  if (!colSid) return;
+  var achou = aba.getRange(2, colSid, aba.getLastRow() - 1, 1).createTextFinder(sid).matchEntireCell(true).findNext();
+  if (!achou) return;
+  [["viu_video", play], ["viu_oferta", oferta], ["clicou_comprar", compra]].forEach(function (par) {
+    if (!par[1]) return;
+    var col = cab.indexOf(par[0]) + 1;
+    if (!col) { cab.push(par[0]); col = cab.length; aba.getRange(1, col).setValue(par[0]); }
+    aba.getRange(achou.getRow(), col).setValue("sim");
+  });
 }
 
 // Pode rodar na mão também: escolha "atualizarFunil" e clique em Executar.
