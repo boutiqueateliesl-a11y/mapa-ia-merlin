@@ -13,6 +13,14 @@ var REMETENTE    = "Merlin <merlin@merlincertificados.com.br>"; // precisa ser d
 var RESPONDER_PARA = "";                                       // seu e-mail, pra receber as respostas. Vazio = sem resposta.
 var SITE         = "https://merlincertificados.com.br/";
 var LIMITE_POR_DIA = 90;                                       // trava de segurança (plano gratuito do Resend: ~100/dia)
+
+// ---- WhatsApp por webhook (desligado enquanto WPP_WEBHOOK_URL estiver vazio) ----
+// Quando o lead assiste ao vídeo, o script chama essa URL UMA vez, com nome, WhatsApp e a mensagem pronta.
+// Quem envia a mensagem é a ferramenta que recebe o webhook (n8n, Make, ManyChat, Z-API, Evolution...).
+var WPP_WEBHOOK_URL = "";                                      // cole aqui a URL do webhook. Se ela tiver token, trate como senha.
+var WPP_GATILHO     = "oferta";                                // "oferta" = ficou até os 45 s do vídeo · "play" = só deu play
+var WPP_CABECALHOS  = {};                                      // se a ferramenta pedir, ex.: { "Client-Token": "..." } ou { "apikey": "..." }
+var WPP_MENSAGEM    = "Oi, {nome}! Aqui é o Merlin. Vi que você assistiu ao vídeo do Mapa de IA. Ficou alguma dúvida sobre como funciona?";
 // ----------------------------------
 
 function doPost(e) {
@@ -134,8 +142,9 @@ function gravarVisita(d) {
       aba.appendRow([d.sid, agora, agora, ordem, etapasDoFunil()[ordem], celula(d.area).slice(0, 30), sim(d.play), sim(d.oferta), sim(d.compra),
         celula(d.utm_source).slice(0, 100), celula(d.utm_medium).slice(0, 100), celula(d.utm_campaign).slice(0, 100), celula(d.utm_content).slice(0, 100), celula(d.pagina).slice(0, 100), sim(d.volta)]);
     }
-    if (sim(d.play) || sim(d.oferta) || sim(d.compra) || sim(d.volta)) marcarLead(p, d.sid, sim(d.play), sim(d.oferta), sim(d.compra), sim(d.volta));
+    if (sim(d.play) || sim(d.oferta) || sim(d.compra) || sim(d.volta)) var wpp = marcarLead(p, d.sid, sim(d.play), sim(d.oferta), sim(d.compra), sim(d.volta));
   } finally { trava.releaseLock(); }
+  if (wpp) dispararWpp(wpp);   // fora da trava, pra não segurar as outras gravações
   // Refaz a aba "funil" no máximo a cada 2 minutos.
   var cache = CacheService.getScriptCache();
   if (!cache.get("funil_ok")) { cache.put("funil_ok", "1", 120); try { atualizarFunil(); } catch (err) {} }
@@ -155,6 +164,38 @@ function marcarLead(p, sid, play, oferta, compra, volta) {
     if (!col) { cab.push(par[0]); col = cab.length; aba.getRange(1, col).setValue(par[0]); }
     aba.getRange(achou.getRow(), col).setValue("sim");
   });
+  // WhatsApp: reserva o disparo (uma vez por lead) e devolve os dados; quem chama dispara depois de soltar a trava.
+  if (!WPP_WEBHOOK_URL || !(WPP_GATILHO === "play" ? play : oferta)) return null;
+  var colW = cab.indexOf("wpp_enviado") + 1;
+  if (!colW) { cab.push("wpp_enviado"); colW = cab.length; aba.getRange(1, colW).setValue("wpp_enviado"); }
+  var celW = aba.getRange(achou.getRow(), colW);
+  if (celW.getValue()) return null;
+  var linha = aba.getRange(achou.getRow(), 1, 1, cab.length).getValues()[0], campo = function (n) { var i = cab.indexOf(n); return i < 0 ? "" : String(linha[i] || ""); };
+  var fone = campo("whatsapp").replace(/\D/g, "");
+  if (fone.length === 10 || fone.length === 11) fone = "55" + fone;
+  if (fone.length < 12 || fone.length > 13) { celW.setValue("sem número válido"); return null; }
+  celW.setValue("enviando");
+  return { celula: celW, sid: sid, nome: campo("nome").replace(/^'/, ""), fone: fone, email: campo("email"), area: campo("area") || campo("areas"),
+           viu_video: campo("viu_video") === "sim", viu_oferta: campo("viu_oferta") === "sim", clicou_comprar: campo("clicou_comprar") === "sim" };
+}
+
+function dispararWpp(w) {
+  var primeiro = String(w.nome).trim().split(/\s+/)[0] || "", msg = WPP_MENSAGEM.replace(/\{nome\}/g, primeiro), status;
+  var corpo = { evento: "assistiu_video", nome: w.nome, primeiro_nome: primeiro, whatsapp: w.fone, phone: w.fone, number: w.fone, mensagem: msg, message: msg, text: msg,
+                email: w.email, area: w.area, viu_video: w.viu_video, viu_oferta: w.viu_oferta, clicou_comprar: w.clicou_comprar, sid: w.sid, link_oferta: linkOferta(w.sid) };
+  try {
+    var r = UrlFetchApp.fetch(WPP_WEBHOOK_URL, { method: "post", contentType: "application/json", headers: WPP_CABECALHOS, payload: JSON.stringify(corpo), muteHttpExceptions: true });
+    var c = r.getResponseCode();
+    status = c >= 200 && c < 300 ? "enviado " + Utilities.formatDate(new Date(), "America/Sao_Paulo", "dd/MM HH:mm") : "falhou " + c;
+  } catch (err) { status = "erro: " + String(err).slice(0, 80); }
+  w.celula.setValue(status);
+  return status;
+}
+
+// Pra testar o webhook: escolha "testarWpp" e clique em Executar. Manda um lead de exemplo com um número fictício.
+function testarWpp() {
+  if (!WPP_WEBHOOK_URL) { Logger.log("WPP_WEBHOOK_URL está vazio."); return; }
+  Logger.log(dispararWpp({ celula: { setValue: function () {} }, sid: "teste0000000001", nome: "Teste Webhook", fone: "5511900000000", email: "", area: "social", viu_video: true, viu_oferta: true, clicou_comprar: false }));
 }
 
 // Pode rodar na mão também: escolha "atualizarFunil" e clique em Executar.
