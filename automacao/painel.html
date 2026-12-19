@@ -65,7 +65,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
 .monitores .num { font-size:46px; line-height:.9; color:var(--ouro); }
 .monitores p { font-size:13px; font-weight:600; }
 .monitores small { display:block; font-size:11px; color:var(--creme-60); font-weight:600; margin-top:2px; line-height:1.35; }
-.corredor { display:grid; grid-template-columns:repeat(9,1fr); gap:4px; margin-top:8px; }
+.corredor { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; margin-top:8px; }
 .lad { position:relative; height:42px; border:2px solid var(--roxo); display:grid; place-items:start center; font-size:10px; font-weight:800; color:var(--creme-60); padding-top:1px; }
 .lad .trip { left:50%; margin-left:-9px; }
 .nota { font-size:11px; color:var(--creme-60); margin-top:7px; line-height:1.4; font-weight:600; }
@@ -93,7 +93,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
 .etapa.fim .barra { background-color:var(--ouro); }
 .etapa .meta { grid-column:1/-1; display:flex; justify-content:space-between; gap:8px; font-size:11px; color:var(--creme-60); font-weight:600; }
 .etapa .meta b { color:var(--ouro); font-weight:800; }
-.trilha { display:grid; grid-template-columns:repeat(9,1fr); gap:5px; }
+.trilha { display:grid; grid-template-columns:repeat(8,1fr); gap:5px; }
 .cel { aspect-ratio:1; border:2px solid var(--roxo); position:relative; display:grid; place-items:center; font-size:13px; font-weight:800; color:var(--creme-60); }
 .cel i { position:absolute; inset:0; background:var(--roxo); opacity:0; transition:opacity .6s; }
 .cel b { position:relative; } .cel.tem b { color:var(--creme); }
@@ -146,7 +146,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
         <div class="piso"></div>
       </section>
       <section class="sala larga porta" data-sala="1">
-        <div class="placa">Corredor das 17 perguntas <span>quiz</span></div>
+        <div class="placa">Corredor das 15 perguntas <span>quiz</span></div>
         <div class="conta"><b class="num">0</b><p>começaram o quiz</p></div>
         <div class="taxa"><span class="passa"></span><span class="sai"></span></div>
         <div class="nivel"><i></i></div>
@@ -193,7 +193,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
   <div class="lado">
     <section class="caixa"><h2>Diário de bordo</h2><ul id="feed"><li class="vazio">Esperando o primeiro movimento.</li></ul></section>
     <section class="caixa"><h2>Funil, etapa por etapa</h2><div id="funil"></div></section>
-    <section class="caixa"><h2>Onde param nas 17 perguntas</h2><div class="trilha" id="trilha"></div><p class="legenda" id="trilha-leg"></p></section>
+    <section class="caixa"><h2>Onde param nas 15 perguntas</h2><div class="trilha" id="trilha"></div><p class="legenda" id="trilha-leg"></p></section>
     <section class="caixa"><h2>Visitas de hoje, por hora</h2><div class="horas" id="horas" role="img" aria-label="Visitas por hora"></div>
       <div class="eixo"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div></section>
   </div>
@@ -203,11 +203,11 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); };
-  var INTERVALO = 20000, MAX_TRIP = 36;
+  var INTERVALO = 20000, MAX_TRIP = 36, NP = 15;   // NP = número de perguntas do quiz
   var SALAS = [
     { nome: "Doca de embarque",  v: function (p) { return p.c[0]; } },
     { nome: "Corredor das perguntas", v: function (p) { return p.c[1]; } },
-    { nome: "Cabine do contato", v: function (p) { return p.c[19]; } },
+    { nome: "Cabine do contato", v: function (p) { return p.c[NP + 2]; } },
     { nome: "Cinema",            v: function (p) { return p.play; } },
     { nome: "Sala da oferta",    v: function (p) { return p.oferta; } },
     { nome: "Cofre",             v: function (p) { return p.compra; } }
@@ -216,9 +216,9 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
     { nome: "Abriu a página",        v: function (p) { return p.c[0]; } },
     { nome: "Começou o quiz",        v: function (p) { return p.c[1]; } },
     { nome: "Respondeu a pergunta 1", v: function (p) { return p.c[2]; } },
-    { nome: "Chegou à pergunta 7",   v: function (p) { return p.c[8]; } },
-    { nome: "Terminou as 17",        v: function (p) { return p.c[18]; } },
-    { nome: "Deixou o contato",      v: function (p) { return p.c[19]; } },
+    { nome: "Respondeu a pergunta 8", v: function (p) { return p.c[9]; } },
+    { nome: "Terminou as 15",        v: function (p) { return p.c[NP + 1]; } },
+    { nome: "Deixou o contato",      v: function (p) { return p.c[NP + 2]; } },
     { nome: "Deu play no vídeo",     v: function (p) { return p.play; } },
     { nome: "Viu a oferta",          v: function (p) { return p.oferta; } },
     { nome: "Clicou em comprar",     v: function (p) { return p.compra; } }
@@ -230,10 +230,10 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
   var modo = "hoje", dados = null, ultimo = 0, feedVisto = {}, primeira = true, falas = [], iFala = 0, trip = {};
   var semMov = matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate;
 
-  function salaDe(v) { return v.compra ? 5 : v.oferta ? 4 : v.ordem >= 19 ? 3 : v.ordem === 18 ? 2 : v.ordem >= 1 ? 1 : 0; }
+  function salaDe(v) { return v.compra ? 5 : v.oferta ? 4 : v.ordem >= NP + 2 ? 3 : v.ordem === NP + 1 ? 2 : v.ordem >= 1 ? 1 : 0; }
   function verbo(v) {
     var t = v.compra ? "clicou em comprar" : v.oferta ? "viu a oferta" : v.play ? "deu play no vídeo" :
-      v.ordem >= 19 ? "deixou o contato" : v.ordem === 18 ? "terminou as 17 perguntas" :
+      v.ordem >= NP + 2 ? "deixou o contato" : v.ordem === NP + 1 ? "terminou as 15 perguntas" :
       v.ordem >= 2 ? "respondeu a pergunta " + (v.ordem - 1) : v.ordem === 1 ? "começou o quiz" : "abriu a página";
     return (v.volta ? "voltou pelo e-mail e " : "") + t;
   }
@@ -247,7 +247,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
   function salaEl(i) { return $('.sala[data-sala="' + i + '"]'); }
 
   function montar() {
-    var t = "", c = ""; for (var i = 1; i <= 17; i++) { t += '<div class="lad"><b>' + i + "</b></div>"; c += '<div class="cel"><i></i><b>' + i + "</b></div>"; }
+    var t = "", c = ""; for (var i = 1; i <= NP; i++) { t += '<div class="lad"><b>' + i + "</b></div>"; c += '<div class="cel"><i></i><b>' + i + "</b></div>"; }
     $("#corredor").innerHTML = t; $("#trilha").innerHTML = c;
     var h = ""; for (var j = 0; j < 24; j++) h += "<div></div>";
     $("#horas").innerHTML = h;
@@ -257,7 +257,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
     }).join("");
   }
 
-  function destino(v) { var s = salaDe(v); return s === 1 ? $("#corredor").children[Math.min(17, v.ordem) - 1] : salaEl(s).querySelector(".piso"); }
+  function destino(v) { var s = salaDe(v); return s === 1 ? $("#corredor").children[Math.min(NP, v.ordem) - 1] : salaEl(s).querySelector(".piso"); }
   function pousar(el, dest) {
     dest.appendChild(el);
     if (dest.classList.contains("piso")) { el.style.left = (4 + Math.random() * 84) + "%"; el.style.marginLeft = ""; }
@@ -278,7 +278,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
           { duration: Math.min(1600, 500 + Math.abs(a.top - b.top) * 3 + Math.abs(a.left - b.left) * 2), easing: "steps(14)" });
         acender(dest);
       }
-      trip[v.id].el.classList.toggle("ouro", v.ordem >= 19);
+      trip[v.id].el.classList.toggle("ouro", v.ordem >= NP + 2);
     });
     Object.keys(trip).forEach(function (id) {
       if (vistos[id]) return;
@@ -297,7 +297,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
     var p = dados[modo], base = p.c[0], vivo = dados.vivo || [];
     contar($("#n-agora"), vivo.length);
     $("#t-agora").textContent = vivo.length === 1 ? "pessoa a bordo agora" : "pessoas a bordo agora";
-    $("#resumo").textContent = (modo === "hoje" ? "Hoje: " : "No total: ") + base + " visitas · " + p.c[19] + " contatos · " + p.compra + (p.compra === 1 ? " clique em comprar" : " cliques em comprar") +
+    $("#resumo").textContent = (modo === "hoje" ? "Hoje: " : "No total: ") + base + " visitas · " + p.c[NP + 2] + " contatos · " + p.compra + (p.compra === 1 ? " clique em comprar" : " cliques em comprar") +
       (modo === "hoje" && dados.ontem ? " · ontem: " + dados.ontem.visitas + " visitas" : "");
     SALAS.forEach(function (s, i) {
       var el = salaEl(i), n = s.v(p), ant = i ? SALAS[i - 1].v(p) : n;
@@ -314,8 +314,8 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
       el.querySelector(".sai").textContent = i && ant - n > 0 ? "−" + (ant - n) + " saíram" : "";
     });
     var parou = [], max = 1;
-    for (var n1 = 1; n1 <= 17; n1++) { var d = Math.max(0, p.c[n1] - p.c[n1 + 1]); parou.push(d); max = Math.max(max, d); }
-    var naPerg = {}; vivo.forEach(function (v) { if (v.ordem >= 1 && v.ordem <= 17) naPerg[v.ordem] = 1; });
+    for (var n1 = 1; n1 <= NP; n1++) { var d = Math.max(0, p.c[n1] - p.c[n1 + 1]); parou.push(d); max = Math.max(max, d); }
+    var naPerg = {}; vivo.forEach(function (v) { if (v.ordem >= 1 && v.ordem <= NP) naPerg[v.ordem] = 1; });
     [].forEach.call($("#trilha").children, function (c, i) {
       c.querySelector("i").style.opacity = parou[i] ? .2 + .8 * parou[i] / max : 0;
       c.classList.toggle("tem", parou[i] > 0); c.classList.toggle("viva", !!naPerg[i + 1]);
@@ -324,7 +324,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
     var pior = parou.indexOf(Math.max.apply(null, parou));
     $("#trilha-leg").textContent = parou[pior] > 0 ? "A pergunta " + (pior + 1) + " é onde mais gente parou: " + parou[pior] + ". Borda dourada: tem alguém nela agora."
       : "Ninguém parou no meio das perguntas ainda. Borda dourada: tem alguém nela agora.";
-    $("#corredor-nota").textContent = p.c[18] + " terminaram as 17. Cada boneco fica na pergunta em que a pessoa está agora.";
+    $("#corredor-nota").textContent = p.c[NP + 1] + " terminaram as 15. Cada boneco fica na pergunta em que a pessoa está agora.";
     var hs = dados.hoje.horas || [], mh = Math.max.apply(null, hs.concat([1])), hAgora = Number(String(dados.agora || "").slice(0, 2));
     [].forEach.call($("#horas").children, function (b, i) { b.style.height = (hs[i] ? Math.max(4, hs[i] / mh * 100) : 2) + "%"; b.className = i === hAgora ? "agora-h" : ""; b.title = i + "h: " + (hs[i] || 0) + " visitas"; });
     var em = dados.emails || { hoje: 0, limite: 90 }, usado = Math.min(100, em.hoje / em.limite * 100);
@@ -341,7 +341,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
       var ch = v.id + ":" + verbo(v), novo = !primeira && !feedVisto[ch]; feedVisto[ch] = 1;
       var quem = v.area ? "Alguém de <b>" + (AREAS[v.area] || "outra área") + "</b>" : "Alguém";
       return '<li class="' + (novo ? "novo" : "") + '"><time>' + v.hora + "</time><span>" + quem + " " +
-        (v.compra || v.oferta || v.ordem >= 19 ? "<em>" + verbo(v) + "</em>" : verbo(v)) + (v.origem ? " · veio de " + v.origem : "") + "</span></li>";
+        (v.compra || v.oferta || v.ordem >= NP + 2 ? "<em>" + verbo(v) + "</em>" : verbo(v)) + (v.origem ? " · veio de " + v.origem : "") + "</span></li>";
     }).join("");
   }
 
@@ -354,7 +354,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
     var maior = 0, onde = 0;
     for (var i = 1; i < SALAS.length; i++) { var q = SALAS[i - 1].v(p) - SALAS[i].v(p); if (q > maior) { maior = q; onde = i; } }
     if (maior > 0) f.push((modo === "hoje" ? "Hoje a" : "A") + " porta que mais segura gente é a de “" + SALAS[onde].nome + "”: " + maior + " não passaram.");
-    if (p.c[0] > 0) f.push("De cada 100 visitas" + (modo === "hoje" ? " de hoje" : "") + ", " + Math.round(p.c[19] / p.c[0] * 100) + " deixam o contato.");
+    if (p.c[0] > 0) f.push("De cada 100 visitas" + (modo === "hoje" ? " de hoje" : "") + ", " + Math.round(p.c[NP + 2] / p.c[0] * 100) + " deixam o contato.");
     if (p.oferta > 0) f.push(p.compra + " de " + p.oferta + " pessoas que viram a oferta clicaram em comprar.");
     if (p.volta > 0) f.push(p.volta + (p.volta === 1 ? " pessoa voltou" : " pessoas voltaram") + " pelo link do e-mail.");
     falas = f;
@@ -396,15 +396,15 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
       return v;
     }
     function avancar(v) {
-      var chance = v.ordem === 0 ? .6 : v.ordem === 1 ? .8 : v.ordem === 7 ? .88 : v.ordem === 18 ? .88 : .97;
+      var chance = v.ordem === 0 ? .6 : v.ordem === 1 ? .8 : v.ordem === NP + 1 ? .88 : .97;
       if (v.compra) { v.vivo = false; return; }
       v.t = Date.now();
-      if (v.ordem < 20) { if (Math.random() < chance) v.ordem += 1; else v.vivo = false; }
+      if (v.ordem < NP + 3) { if (Math.random() < chance) v.ordem += 1; else v.vivo = false; }
       else if (!v.play) { if (Math.random() < .88) v.play = 1; else v.vivo = false; }
       else if (!v.oferta) { if (Math.random() < .78) v.oferta = 1; else v.vivo = false; }
       else { if (Math.random() < .12) v.compra = 1; v.vivo = false; }
     }
-    var c = []; for (var k = 0; k <= 20; k++) c.push(sim.vis.filter(function (v) { return v.ordem >= k; }).length);
+    var c = []; for (var k = 0; k <= NP + 3; k++) c.push(sim.vis.filter(function (v) { return v.ordem >= k; }).length);
     var horas = []; for (var h = 0; h < 24; h++) horas.push(sim.vis.filter(function (v) { return v.h === h; }).length);
     var cont = function (campo) { return sim.vis.filter(function (v) { return v[campo]; }).length; };
     var bloco = { c: c, play: cont("play"), oferta: cont("oferta"), compra: cont("compra"), volta: 3, horas: horas };
@@ -413,7 +413,7 @@ body::after { background-size:260px 230px, 330px 310px; opacity:.9; animation-du
     return { agora: hm(Date.now()) + ":00", hoje: bloco, tudo: bloco, ontem: { visitas: 74, leads: 19 },
       vivo: sim.vis.filter(function (v) { return v.vivo; }).map(limpo),
       feed: sim.vis.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 10).map(limpo),
-      emails: { hoje: c[19], limite: 90 } };
+      emails: { hoje: c[NP + 2], limite: 90 } };
   }
 
   montar();
