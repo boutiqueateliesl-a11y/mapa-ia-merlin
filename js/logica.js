@@ -7,8 +7,8 @@
    ============================================================ */
 (function () {
   var PESOS = {
-    cert: { areaExata: 3, areaExtra: 1, areaTodas: 1, areaFora: -3, nivelAcima: -2.5, basicoDemais: -1, longoPraPoucoTempo: -2, muitoLongo: -2, pesaComTempo: 1, peso: 0.5, emissorRepetido: -1.5, outroBasico: -2 },
-    comp: { catPrincipal: 8, catOutraArea: 6, catApoio: 3, catBase: 1, gosto: 1.5, forca: 1, nivelAcima: -2, estrelas: 0.5, lista: -1.5, mesmaCat: -1, mesmoDono: -5 }
+    cert: { areaExata: 3, areaExtra: 1, areaTodas: 1, areaGeral: 1.5, areaFora: -3, nivelAcima: -2.5, basicoDemais: -1, longoPraPoucoTempo: -2, muitoLongo: -2, pesaComTempo: 1, peso: 0.5, emissorRepetido: -1.5, outroBasico: -2 },
+    comp: { catPrincipal: 8, catOutraArea: 6, catApoio: 3, catBase: 1, gosto: 1.5, forca: 1, nivelAcima: -2, estrelas: 0.5, destaque: 3, lista: -1.5, mesmaCat: -1, mesmoDono: -5 }
   };
   var EXTRAS = 9; // quantos itens aparecem em "Mais para a sua área"
 
@@ -24,11 +24,17 @@
     return l.length ? l : [window.AREAS[0]];
   }
 
+  function foraDoMarketing(r) { return !!areasDe(r)[0].nicho; }
+  // O certificado combina com a pessoa? (área dela, vale pra todas, ou é de base e ela é de outro nicho)
+  function certServe(c, r) {
+    return (r.areas || []).some(function (a) { return c.areas.indexOf(a) >= 0; }) || c.areas.indexOf("todas") >= 0 || (!!c.geral && foraDoMarketing(r));
+  }
   function pontuarCert(c, r) {
     var p = PESOS.cert, s = 0, ia = Number(r.ia || 0);
     var bate = (r.areas || []).filter(function (a) { return c.areas.indexOf(a) >= 0; }).length;
     if (bate) s += p.areaExata + (bate - 1) * p.areaExtra;
     else if (c.areas.indexOf("todas") >= 0) s += p.areaTodas;
+    else if (c.geral && foraDoMarketing(r)) s += p.areaGeral;   // certificado de base, pros nichos fora do marketing
     else s += p.areaFora;
     var falta = c.nivel - nivelDe(ia);
     if (falta > 0) s += p.nivelAcima * falta;
@@ -43,8 +49,10 @@
   function escolherCertificados(r) {
     var jaTem = [];
     (r.jaTem || []).forEach(function (id) { jaTem = jaTem.concat((window.CERT_JA_TEM || {})[id] || []); });
-    var lista = window.CERTIFICADOS.filter(function (c) { return (r.pago === "pago" || !c.pago) && jaTem.indexOf(c.id) < 0; })
-      .map(function (c) { return { c: c, s: pontuarCert(c, r) }; });
+    var lista = window.CERTIFICADOS.filter(function (c) { return (r.pago === "pago" || !c.pago) && jaTem.indexOf(c.id) < 0; });
+    // Fora do marketing, só entram certificados que combinam com o nicho (se sobrarem pelo menos 3).
+    if (foraDoMarketing(r)) { var doNicho = lista.filter(function (c) { return certServe(c, r); }); if (doNicho.length >= 3) lista = doNicho; }
+    lista = lista.map(function (c) { return { c: c, s: pontuarCert(c, r) }; });
     var escolhidos = [];
     function pegar(filtro) {
       var melhor = null;
@@ -59,7 +67,7 @@
       return !!melhor;
     }
     pegar(function (c) { return c.horas <= 2; });      // 1º: de IA, dá pra terminar hoje
-    pegar(function (c) { return !c.ia; });             // 2º: um da profissão
+    pegar(function (c) { return !c.ia && certServe(c, r); });   // 2º: um da profissão (da área dela)
     while (escolhidos.length < 3 && pegar()) { /* 3º: o melhor que sobrar */ }
     // Ordem: o mais rápido primeiro, depois os que pesam mais
     var primeiro = escolhidos.slice().sort(function (a, b) { return a.horas - b.horas; })[0];
@@ -80,6 +88,7 @@
     var falta = c.nivel - nivelDe(Number(r.ia || 0));
     if (falta > 0) s += p.nivelAcima * falta;
     if (c.tipo === "L") s += p.lista;
+    if (c.destaque && cats1.indexOf(c.cat) >= 0) s += p.destaque;   // só quando é a área principal da pessoa
     s += Math.log(Math.max(c.estrelas, 10)) / Math.LN10 * p.estrelas;
     return s;
   }
@@ -128,8 +137,8 @@
   function verComp(c, r) {
     var cat = window.CATEGORIAS[c.cat] || {};
     return {
-      nome: c.nome || c.id, repo: c.id, tipo: (cat.rotulo || "") + " · " + (window.TIPOS[c.tipo] || ""), resumo: c.resumo, tipoClaude: TIPO_CLAUDE[c.tipo] || "Pra usar com o Claude",
-      estrelas: estrelas(c.estrelas) + " estrelas no GitHub", faz: c.faz || cat.faz || "", link: "https://github.com/" + c.id
+      nome: c.nome || c.id, repo: c.repo || c.id, tipo: (cat.rotulo || "") + " · " + (window.TIPOS[c.tipo] || ""), resumo: c.resumo, tipoClaude: TIPO_CLAUDE[c.tipo] || "Pra usar com o Claude",
+      estrelas: estrelas(c.estrelas) + " estrelas no GitHub", faz: c.faz || cat.faz || "", link: "https://github.com/" + (c.repo || c.id) + (c.pasta ? "/tree/HEAD/" + c.pasta : "")
     };
   }
 

@@ -166,11 +166,16 @@
     var v = estado.r[q.grupos[0].chave];
     return Array.isArray(v) ? v.indexOf(q.campo.mostrarSe) >= 0 : v === q.campo.mostrarSe;
   }
+  // Grupo que só aparece depois de uma resposta (ex.: especialidades, só pra quem marcou marketing).
+  function grupoVisivel(g) { return !g.mostrarSe || estado.r[g.mostrarSe.chave] === g.mostrarSe.valor; }
+  // Opção que só vale pra alguns nichos (campo "nichos" na opção).
+  function opcoesDe(g) { return g.opcoes.filter(function (o) { return !o.nichos || o.nichos.indexOf(estado.r.nicho) >= 0; }); }
   function precisaBotao(q) {
-    return campoVisivel(q) || (q.grupos || []).some(function (g) { return g.tipo === "multi"; });
+    return campoVisivel(q) || (q.grupos || []).some(function (g) { return g.tipo === "multi" && grupoVisivel(g); });
   }
   function completa(q) {
     var ok = (q.grupos || []).every(function (g) {
+      if (!grupoVisivel(g) || g.opcional) return true;
       var v = estado.r[g.chave];
       return g.tipo === "multi" ? v && v.length > 0 : !!v;
     });
@@ -187,15 +192,19 @@
     if (q.ajuda) html += '<p class="ajuda" id="ajuda">' + esc(q.ajuda) + "</p>";
 
     (q.grupos || []).forEach(function (g) {
+      var ops = opcoesDe(g);
+      html += '<div class="grupo" data-grupo="' + esc(g.chave) + '"' + (grupoVisivel(g) ? "" : " hidden") + ">";
       if (g.rotulo) html += '<h2 class="grupo-rotulo">' + esc(g.rotulo) + "</h2>";
-      var curtas = !g.escala && g.opcoes.length >= 6 && g.opcoes.every(function (o) { return o.rotulo.length <= 30; });
+      if (g.ajuda) html += '<p class="ajuda">' + esc(g.ajuda) + "</p>";
+      var curtas = !g.escala && ops.length >= 6 && ops.every(function (o) { return o.rotulo.length <= 30; });
       html += '<div class="opcoes' + (g.escala ? " escala" : curtas ? " duas" : "") + '" role="group" aria-label="' + esc(g.rotulo || q.titulo) + '">';
-      g.opcoes.forEach(function (o) {
+      ops.forEach(function (o) {
         var marcada = g.tipo === "multi" ? (r[g.chave] || []).indexOf(o.id) >= 0 : r[g.chave] === o.id;
         html += '<button type="button" class="opcao" data-g="' + esc(g.chave) + '" data-id="' + esc(o.id) + '" aria-pressed="' + marcada + '">' + esc(o.rotulo) + (o.descricao ? '<span class="op-desc">' + esc(o.descricao) + "</span>" : "") + "</button>";
       });
       html += "</div>";
       if (g.extremos) html += '<p class="extremos"><span>' + esc(g.extremos[0]) + "</span><span>" + esc(g.extremos[1]) + "</span></p>";
+      html += "</div>";
     });
 
     if (q.campo) {
@@ -222,6 +231,7 @@
   function sincronizar(q) {
     var r = estado.r;
     (q.grupos || []).forEach(function (g) {
+      var bg = palco.querySelector('.grupo[data-grupo="' + g.chave + '"]'); if (bg) bg.hidden = !grupoVisivel(g);
       var cheio = g.tipo === "multi" && (r[g.chave] || []).length >= (g.max || 99);
       $$('.opcao[data-g="' + g.chave + '"]').forEach(function (b) {
         var marcada = g.tipo === "multi" ? (r[g.chave] || []).indexOf(b.dataset.id) >= 0 : r[g.chave] === b.dataset.id;
@@ -238,6 +248,9 @@
   function responder(q) {
     if (estado.travado || !completa(q)) return;
     estado.travado = true;
+    (q.grupos || []).forEach(function (g) {
+      if (g.padrao && grupoVisivel(g) && !(estado.r[g.chave] || []).length) estado.r[g.chave] = g.padrao.slice();
+    });
     var reacao = q.reacaoPadrao || "Anotado.";
     (q.grupos || []).forEach(function (g) {
       g.opcoes.forEach(function (o) { if (o.reacao && estado.r[g.chave] === o.id) reacao = o.reacao; });
@@ -279,8 +292,14 @@
             else { falar("São só " + g.max + ". Desmarque uma pra trocar."); return; }
           }
           estado.r[g.chave] = lista;
-        } else estado.r[g.chave] = id;
+        } else {
+          estado.r[g.chave] = id;
+          var esc0 = g.opcoes.filter(function (o) { return o.id === id; })[0];
+          if (esc0 && esc0.define) Object.keys(esc0.define).forEach(function (k) { estado.r[k] = Array.isArray(esc0.define[k]) ? esc0.define[k].slice() : esc0.define[k]; });
+        }
         sincronizar(q);
+        var revelado = q.grupos.filter(function (x) { return x.mostrarSe && x.mostrarSe.chave === g.chave && x.mostrarSe.valor === id; })[0];
+        if (revelado) { var br = palco.querySelector('.grupo[data-grupo="' + revelado.chave + '"]'); if (br && br.scrollIntoView) br.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: "center" }); }
         if (q.campo && q.campo.mostrarSe === id && campoVisivel(q)) { var cp = $("#campo"); if (cp) cp.focus(); }
         if (!precisaBotao(q)) responder(q);
         return;
