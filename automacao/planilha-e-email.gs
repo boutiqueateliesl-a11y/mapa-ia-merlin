@@ -75,7 +75,7 @@ function anotar(dados, status) {
 }
 
 /* ---------- funil: uma linha por visita, atualizada conforme a pessoa avança ---------- */
-var COL_VISITA = ["sid", "inicio", "atualizado", "ordem", "etapa", "area", "play", "oferta", "compra", "utm_source", "utm_medium", "utm_campaign", "utm_content", "pagina"];
+var COL_VISITA = ["sid", "inicio", "atualizado", "ordem", "etapa", "area", "play", "oferta", "compra", "utm_source", "utm_medium", "utm_campaign", "utm_content", "pagina", "voltou_email"];
 var N_PERGUNTAS = 17;
 
 function etapasDoFunil() {
@@ -95,17 +95,19 @@ function gravarVisita(d) {
   try {
     var p = SpreadsheetApp.getActiveSpreadsheet(), aba = p.getSheetByName("visitas");
     if (!aba) { aba = p.insertSheet("visitas"); aba.getRange(1, 1, 1, COL_VISITA.length).setValues([COL_VISITA]); aba.setFrozenRows(1); }
+    if (aba.getRange(1, COL_VISITA.length).getValue() !== "voltou_email") aba.getRange(1, COL_VISITA.length).setValue("voltou_email");
     var achou = aba.getLastRow() > 1 ? aba.getRange(2, 1, aba.getLastRow() - 1, 1).createTextFinder(d.sid).matchEntireCell(true).findNext() : null;
     if (achou) {
       var l = achou.getRow(), atual = aba.getRange(l, 1, 1, COL_VISITA.length).getValues()[0];
       var maior = Math.max(Number(atual[3]) || 0, ordem);
       aba.getRange(l, 3, 1, 7).setValues([[agora, maior, etapasDoFunil()[maior], atual[5] || celula(d.area).slice(0, 30),
         atual[6] || sim(d.play), atual[7] || sim(d.oferta), atual[8] || sim(d.compra)]]);
+      if (sim(d.volta)) aba.getRange(l, COL_VISITA.length).setValue("sim");
     } else {
       aba.appendRow([d.sid, agora, agora, ordem, etapasDoFunil()[ordem], celula(d.area).slice(0, 30), sim(d.play), sim(d.oferta), sim(d.compra),
-        celula(d.utm_source).slice(0, 100), celula(d.utm_medium).slice(0, 100), celula(d.utm_campaign).slice(0, 100), celula(d.utm_content).slice(0, 100), celula(d.pagina).slice(0, 100)]);
+        celula(d.utm_source).slice(0, 100), celula(d.utm_medium).slice(0, 100), celula(d.utm_campaign).slice(0, 100), celula(d.utm_content).slice(0, 100), celula(d.pagina).slice(0, 100), sim(d.volta)]);
     }
-    if (sim(d.play) || sim(d.oferta) || sim(d.compra)) marcarLead(p, d.sid, sim(d.play), sim(d.oferta), sim(d.compra));
+    if (sim(d.play) || sim(d.oferta) || sim(d.compra) || sim(d.volta)) marcarLead(p, d.sid, sim(d.play), sim(d.oferta), sim(d.compra), sim(d.volta));
   } finally { trava.releaseLock(); }
   // Refaz a aba "funil" no máximo a cada 2 minutos.
   var cache = CacheService.getScriptCache();
@@ -113,14 +115,14 @@ function gravarVisita(d) {
 }
 
 // Escreve no lead (aba "leads") se a pessoa deu play, viu a oferta e clicou em comprar. Liga pelo código da visita (sid).
-function marcarLead(p, sid, play, oferta, compra) {
+function marcarLead(p, sid, play, oferta, compra, volta) {
   var aba = p.getSheetByName("leads");
   if (!aba || aba.getLastRow() < 2) return;
   var cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0], colSid = cab.indexOf("sid") + 1;
   if (!colSid) return;
   var achou = aba.getRange(2, colSid, aba.getLastRow() - 1, 1).createTextFinder(sid).matchEntireCell(true).findNext();
   if (!achou) return;
-  [["viu_video", play], ["viu_oferta", oferta], ["clicou_comprar", compra]].forEach(function (par) {
+  [["viu_video", play], ["viu_oferta", oferta], ["clicou_comprar", compra], ["voltou_email", volta]].forEach(function (par) {
     if (!par[1]) return;
     var col = cab.indexOf(par[0]) + 1;
     if (!col) { cab.push(par[0]); col = cab.length; aba.getRange(1, col).setValue(par[0]); }
@@ -132,6 +134,7 @@ function marcarLead(p, sid, play, oferta, compra) {
 function atualizarFunil() {
   var p = SpreadsheetApp.getActiveSpreadsheet(), v = p.getSheetByName("visitas");
   var dados = v && v.getLastRow() > 1 ? v.getRange(2, 4, v.getLastRow() - 1, 6).getValues() : [];   // ordem, etapa, area, play, oferta, compra
+  var voltas = v && v.getLastRow() > 1 ? v.getRange(2, COL_VISITA.length, v.getLastRow() - 1, 1).getValues().filter(function (r) { return r[0] === "sim"; }).length : 0;
   var etapas = etapasDoFunil(), chegou = etapas.map(function () { return 0; }), play = 0, oferta = 0, compra = 0;
   dados.forEach(function (r) {
     var o = Math.min(etapas.length - 1, Math.max(0, Number(r[0]) || 0));
@@ -150,6 +153,7 @@ function atualizarFunil() {
   f.getRange(1, 1, linhas.length, 5).setValues(linhas);
   f.getRange(2, 3, linhas.length - 1, 2).setNumberFormat("0%");
   f.getRange(1, 1, 1, 5).setFontWeight("bold"); f.setFrozenRows(1); f.autoResizeColumns(1, 5);
+  f.getRange(linhas.length + 3, 1, 1, 2).setValues([["Voltaram pelo link do e-mail", voltas]]);
   f.getRange(linhas.length + 2, 1).setValue("Atualizado em " + Utilities.formatDate(new Date(), "America/Sao_Paulo", "dd/MM/yyyy HH:mm") + ". Cada visita conta uma vez, na etapa mais longe que chegou.");
 }
 
@@ -168,7 +172,7 @@ function enviarMapa(dados, mapa) {
   var corpo = {
     from: REMETENTE, to: [dados.email],
     subject: (nome ? nome + ", seu" : "Seu") + " Mapa de IA chegou",
-    html: montarHtml(nome, mapa), text: montarTexto(nome, mapa)
+    html: montarHtml(nome, mapa, linkOferta(dados.sid)), text: montarTexto(nome, mapa, linkOferta(dados.sid))
   };
   if (RESPONDER_PARA) corpo.reply_to = RESPONDER_PARA;
 
@@ -190,7 +194,12 @@ function esc(v) { return String(v == null ? "" : v).slice(0, 300).replace(/&/g, 
 function linkOk(v) { return typeof v === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s"<>]*)?$/i.test(v) && v.length < 300 ? v : ""; }
 function itens(lista) { return (Array.isArray(lista) ? lista : []).slice(0, 3); }
 
-function montarHtml(nome, mapa) {
+// Link que abre direto o vídeo no site e liga o clique ao lead (pelo código da visita).
+function linkOferta(sid) {
+  return SITE + "?oferta=1&utm_source=email&utm_medium=mapa" + (typeof sid === "string" && /^[a-z0-9]{10,24}$/.test(sid) ? "&s=" + sid : "");
+}
+
+function montarHtml(nome, mapa, oferta) {
   var roxo = "#7c4dff", creme = "#f6efdc", ouro = "#f5c542", fundo = "#14102a";
   function botao(link, rotulo) {
     return link ? '<p style="margin:12px 0 0"><a href="' + esc(link) + '" style="display:inline-block;background:' + ouro + ";color:" + fundo + ';font-weight:800;text-decoration:none;padding:10px 16px;border-radius:10px">' + rotulo + " →</a></p>" : "";
@@ -219,17 +228,21 @@ function montarHtml(nome, mapa) {
     secao("Seus 3 certificados") + certs +
     secao("Bônus: 3 habilidades com o Claude") + comps +
     '<p style="margin:26px 0 0;font-size:15px;line-height:1.45;color:' + creme + '">Comece pelo 01: é o mais rápido de terminar.</p>' +
-    botao(linkOk(SITE), "Voltar ao site") +
+    '<div style="background:' + creme + ';border-radius:14px;padding:18px;margin:26px 0 0">' +
+    '<p style="margin:0;font-size:20px;line-height:1.2;font-weight:800;color:' + fundo + '">Agora coloque isso nas suas candidaturas</p>' +
+    '<p style="margin:8px 0 0;font-size:15px;line-height:1.45;color:' + fundo + '">Certificado só ajuda se aparecer no currículo certo, pra vaga certa. Veja em 1 minuto como o Claude prepara o seu currículo e as suas candidaturas.</p>' +
+    (linkOk(oferta) ? '<p style="margin:14px 0 0"><a href="' + esc(oferta) + '" style="display:inline-block;background:' + roxo + ';color:#ffffff;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:10px">Ver o vídeo de 1 minuto →</a></p>' : "") +
+    "</div>" +
     '<p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:#a79fc9">Você recebeu este e-mail porque pediu o seu Mapa de IA em ' + esc(SITE.replace(/^https:\/\/|\/$/g, "")) + ". Se não foi você, é só ignorar.</p>" +
     "</div></div>";
 }
 
-function montarTexto(nome, mapa) {
+function montarTexto(nome, mapa, oferta) {
   var l = [(nome ? nome + ", este" : "Este") + " é o seu Mapa de IA", "", "SEUS 3 CERTIFICADOS"];
   itens(mapa.certificados).forEach(function (c, i) { l.push("0" + (i + 1) + " · " + c.nome + " (" + c.emissor + ", " + c.tempo + ", " + (c.pago ? "pago" : "grátis") + ")"); if (linkOk(c.link)) l.push(c.link); l.push(""); });
   l.push("BÔNUS: 3 HABILIDADES COM O CLAUDE");
   itens(mapa.competencias).forEach(function (c) { l.push(c.nome); if (linkOk(c.link)) l.push(c.link); l.push(""); });
-  l.push("Comece pelo 01: é o mais rápido de terminar.", SITE);
+  l.push("Comece pelo 01: é o mais rápido de terminar.", "", "AGORA COLOQUE ISSO NAS SUAS CANDIDATURAS", "Veja em 1 minuto como o Claude prepara o seu currículo e as suas candidaturas:", linkOk(oferta) || SITE);
   return l.join("\n");
 }
 

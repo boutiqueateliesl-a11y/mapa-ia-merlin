@@ -70,17 +70,25 @@
     }
     return v;
   })();
+  // Link do e-mail do mapa: ?oferta=1&s=<código da visita>. Reaproveita a mesma linha da planilha.
+  var qsEmail = new URLSearchParams(location.search), viaEmail = !!qsEmail.get("oferta");
+  if (viaEmail) {
+    var sidEmail = qsEmail.get("s") || "";
+    if (/^[a-z0-9]{10,24}$/.test(sidEmail)) { visita.sid = sidEmail; visita.ordem = Math.max(visita.ordem, ORDEM_RESULTADO); }
+    visita.volta = "sim";
+  }
   var visitaSuja = false, visitaUltimoEnvio = 0;
   var funilLigado = !!C.webhookUrl && C.funil !== false && !new URLSearchParams(location.search).get("demo");
   function enviarVisita() {
     if (!funilLigado || !visitaSuja) return;
     visitaSuja = false; visitaUltimoEnvio = Date.now();
     postar(C.webhookUrl, Object.assign({ tipo: "visita", sid: visita.sid, ordem: visita.ordem, etapa: ETAPAS[visita.ordem] || "",
-      area: visita.area, play: visita.play, oferta: visita.oferta, compra: visita.compra, pagina: location.origin + location.pathname }, utm));
+      area: visita.area, play: visita.play, oferta: visita.oferta, compra: visita.compra, volta: visita.volta || "", pagina: location.origin + location.pathname }, utm));
   }
   function marcarVisita(nome, dados) {
     var ordem = -1, agora = false;
     if (nome === "pagina_aberta") { ordem = 0; agora = true; }
+    else if (nome === "voltou_email") { agora = true; }
     else if (nome === "quiz_inicio") { ordem = 1; agora = true; }
     else if (nome === "quiz_pergunta") ordem = 1 + Number(dados && dados.numero || 0);
     else if (nome === "lead_capturado") { ordem = ORDEM_LEAD; agora = true; }
@@ -457,9 +465,9 @@
       : '<button type="button" class="botao" data-lista="1">Quero entrar agora · ' + esc(C.precoOferta) + "</button>" +
         '<p class="micro" id="lista-aviso" role="status">Dá pra começar ainda hoje.</p>';
     // Oferta e garantia: ficam escondidas até a metade do vídeo (ofertaAposSegundos em js/config.js).
-    var espera = C.videoOfertaUrl && C.ofertaAposSegundos > 0;
+    var espera = C.videoOfertaUrl && C.ofertaAposSegundos > 0 && !viaEmail;
     // Com o envio por e-mail ligado, o mapa vai só no e-mail e a tela mostra direto o vídeo.
-    var direto = !!(C.copiaEnviadaPor && C.webhookUrl) && C.mapaNaTela !== true;
+    var direto = viaEmail || (!!(C.copiaEnviadaPor && C.webhookUrl) && C.mapaNaTela !== true);
     var revela = '<div class="revela" id="revela"' + (espera ? " hidden" : "") + ">" +
       '<div class="card-oferta"><p class="card-rotulo">O que você recebe</p>' +
       "<h3>Método Merlin: candidaturas com o Claude</h3>" +
@@ -473,7 +481,7 @@
       "<div><h3>Garantia de 7 dias</h3><p>Use, teste e, se não gostar ou não tiver resultado, é só pedir o reembolso em até 7 dias. Devolvemos o seu dinheiro.</p></div></div>" +
       (direto ? "" : '<p class="micro"><a href="#mapa" data-mapa="1">Ver meu mapa de novo <span aria-hidden="true">↑</span></a></p>') + "</div>";
     var primeiro = (estado.lead.nome || "").trim().split(/\s+/)[0];
-    var fala = "Pronto" + (primeiro ? ", " + primeiro : "") + (direto
+    var fala = viaEmail ? "Seu mapa já está no seu e\u2011mail. Agora veja como colocar esses certificados em cada candidatura." : "Pronto" + (primeiro ? ", " + primeiro : "") + (direto
       ? ". Seu mapa está pronto, e uma cópia foi enviada pro seu " + String(C.copiaEnviadaPor).replace(/-/g, "\u2011") + "."
       : ". Seu mapa está aqui embaixo.");
     var mapaHtml = direto ? "" :
@@ -496,6 +504,7 @@
     btVoltar.hidden = true;
     inventario(6, !direto);   // na tela direta (mapa só no e-mail) a barrinha some
     if (espera) esperarVideo();
+    if (viaEmail) { evento("voltou_email", {}); evento("oferta_revelada", {}); esperarVideo(); return; }
     evento("resultado_visto", { area: (estado.r.areas || []).join(","), certificados: m.certificados.length, competencias: m.competencias.length });
   }
 
@@ -663,6 +672,14 @@
 
   // Conta a visita depois de 1,5 s na página (descarta quem abre e fecha na hora).
   setTimeout(function () { marcarVisita("pagina_aberta"); }, 1500);
+
+  /* ---------- link do e-mail: index.html?oferta=1 abre direto o vídeo e a oferta ---------- */
+  if (viaEmail && !qsEmail.get("demo")) {
+    estado.r = { areas: [visita.area || "marketing"] };
+    estado.lead = { nome: "", whatsapp: "", email: "" };
+    estado.mapa = window.Logica.montarMapa(estado.r, "");
+    telaResultado();
+  }
 
   /* ---------- modo demonstração: index.html?demo=1 pula direto pro resultado ---------- */
   if (new URLSearchParams(location.search).get("demo")) {
