@@ -101,3 +101,13 @@ No link do direct use UTM, por exemplo:
 - [ ] Preencher `webhookUrl` e fazer um lead de teste.
 - [ ] Preencher a política de privacidade (trechos entre colchetes).
 - [ ] Trocar `ofertaUrl`, `checkoutUrl`, `videoOfertaUrl` e `assinatura`.
+
+## Painel do funil ao vivo
+
+O mesmo script da planilha serve um painel animado com o funil em tempo real (visitas, etapas, quem está no site agora, e-mails do dia).
+
+- A página fica em `automacao/painel.html`. Aberta pelo site, ela roda em modo demonstração, com números inventados.
+- Os números reais só aparecem pela implantação privada do Apps Script ("Painel ao vivo (privado)", acesso "Somente eu"): é preciso estar logado na conta Google dona da planilha.
+- O painel só recebe contagens e a etapa de cada visita. Nome, e-mail e WhatsApp não saem da planilha.
+- Ele busca dados a cada 20 segundos e só enquanto a aba está aberta e visível.
+- Se mudar `automacao/painel.html`, rode o gerador que embute a página no `.gs`, cole o `.gs` no Apps Script e publique uma nova versão da implantação do painel.
