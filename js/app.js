@@ -378,6 +378,7 @@
     reg.certificados = m.certificados.map(function (c) { return c.nome; }).join(" | ");
     reg.competencias = m.competencias.map(function (c) { return c.nome + " (" + c.repo + ")"; }).join(" | ");
     reg.pagina = location.origin + location.pathname;
+    reg.sid = visita.sid;   // liga o lead à linha dele na aba "visitas" (vídeo, oferta, compra)
     // O mapa completo, com os links, pro script montar o e-mail (não vira coluna na planilha).
     reg.mapa = {
       titulo: m.titulo,
