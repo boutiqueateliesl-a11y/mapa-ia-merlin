@@ -77,6 +77,12 @@
     if (/^[a-z0-9]{10,24}$/.test(sidEmail)) { visita.sid = sidEmail; visita.ordem = Math.max(visita.ordem, ORDEM_RESULTADO); }
     visita.volta = "sim";
   }
+  // Página só do vídeo (video/index.html): headline, fala do Merlin e VSL. Com ?s=<código>, liga o play e a compra ao lead.
+  var soVideo = window.MERLIN_PAGINA === "video";
+  if (soVideo) {
+    var sidVideo = qsEmail.get("s") || "";
+    if (/^[a-z0-9]{10,24}$/.test(sidVideo)) { visita.sid = sidVideo; visita.ordem = Math.max(visita.ordem, ORDEM_RESULTADO); }
+  }
   var visitaSuja = false, visitaUltimoEnvio = 0;
   var funilLigado = !!C.webhookUrl && C.funil !== false && !new URLSearchParams(location.search).get("demo");
   function enviarVisita() {
@@ -467,7 +473,7 @@
     // Oferta e garantia: ficam escondidas até a metade do vídeo (ofertaAposSegundos em js/config.js).
     var espera = C.videoOfertaUrl && C.ofertaAposSegundos > 0 && !viaEmail;
     // Com o envio por e-mail ligado, o mapa vai só no e-mail e a tela mostra direto o vídeo.
-    var direto = viaEmail || (!!(C.copiaEnviadaPor && C.webhookUrl) && C.mapaNaTela !== true);
+    var direto = viaEmail || soVideo || (!!(C.copiaEnviadaPor && C.webhookUrl) && C.mapaNaTela !== true);
     var revela = '<div class="revela" id="revela"' + (espera ? " hidden" : "") + ">" +
       '<div class="card-oferta"><p class="card-rotulo">O que você recebe</p>' +
       "<h3>Método Merlin: candidaturas com o Claude</h3>" +
@@ -481,7 +487,7 @@
       "<div><h3>Garantia de 7 dias</h3><p>Use, teste e, se não gostar ou não tiver resultado, é só pedir o reembolso em até 7 dias. Devolvemos o seu dinheiro.</p></div></div>" +
       (direto ? "" : '<p class="micro"><a href="#mapa" data-mapa="1">Ver meu mapa de novo <span aria-hidden="true">↑</span></a></p>') + "</div>";
     var primeiro = (estado.lead.nome || "").trim().split(/\s+/)[0];
-    var fala = viaEmail ? "Seu mapa já está no seu e\u2011mail. Agora veja como colocar esses certificados em cada candidatura." : "Pronto" + (primeiro ? ", " + primeiro : "") + (direto
+    var fala = soVideo ? "Gravei um vídeo de 1 minuto pra você. Dá o play e assiste até o fim: eu mostro como o Claude consegue a vaga." : viaEmail ? "Seu mapa já está no seu e\u2011mail. Agora veja como colocar esses certificados em cada candidatura." : "Pronto" + (primeiro ? ", " + primeiro : "") + (direto
       ? ". Seu mapa está pronto, e uma cópia foi enviada pro seu " + String(C.copiaEnviadaPor).replace(/-/g, "\u2011") + "."
       : ". Seu mapa está aqui embaixo.");
     var mapaHtml = direto ? "" :
@@ -497,7 +503,7 @@
     mostrar(
       merlin(fala) + mapaHtml +
       '<section class="oferta" id="oferta" aria-labelledby="oferta-titulo">' +
-      '<p class="selo-video">Liberado pra quem terminou o quiz</p>' +
+      '<p class="selo-video">' + (soVideo ? "Vídeo de 1 minuto" : "Liberado pra quem terminou o quiz") + "</p>" +
       (direto ? '<h1 id="oferta-titulo">' : '<h2 id="oferta-titulo">') + "O Claude consegue a vaga de emprego pra você." + (direto ? "</h1>" : "</h2>") +
       '<div class="video' + (C.videoOfertaUrl ? " tem" : "") + (C.videoVertical ? " vertical" : "") + '">' + video + "</div>" +
       revela + "</section>", "resultado");
@@ -674,7 +680,7 @@
   setTimeout(function () { marcarVisita("pagina_aberta"); }, 1500);
 
   /* ---------- link do e-mail: index.html?oferta=1 abre direto o vídeo e a oferta ---------- */
-  if (viaEmail && !qsEmail.get("demo")) {
+  if ((viaEmail || soVideo) && !qsEmail.get("demo")) {
     estado.r = { areas: [visita.area || "marketing"] };
     estado.lead = { nome: "", whatsapp: "", email: "" };
     estado.mapa = window.Logica.montarMapa(estado.r, "");

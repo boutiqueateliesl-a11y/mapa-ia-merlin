@@ -20,7 +20,7 @@ var LIMITE_POR_DIA = 90;                                       // trava de segur
 var WPP_WEBHOOK_URL = "";                                      // cole aqui a URL do webhook. Se ela tiver token, trate como senha.
 var WPP_GATILHO     = "oferta";                                // "oferta" = ficou até os 45 s do vídeo · "play" = só deu play
 var WPP_CABECALHOS  = {};                                      // se a ferramenta pedir, ex.: { "Client-Token": "..." } ou { "apikey": "..." }
-var WPP_MENSAGEM    = "Oi, {nome}! Aqui é o Merlin. Vi que você assistiu ao vídeo do Mapa de IA. Ficou alguma dúvida sobre como funciona?";
+var WPP_MENSAGEM    = "Oi, {nome}! Aqui é o Merlin. Vi que você assistiu ao vídeo do Mapa de IA. Ficou alguma dúvida sobre como funciona?";   // {nome} vira o primeiro nome
 // ----------------------------------
 
 function doPost(e) {
@@ -182,7 +182,7 @@ function marcarLead(p, sid, play, oferta, compra, volta) {
 function dispararWpp(w) {
   var primeiro = String(w.nome).trim().split(/\s+/)[0] || "", msg = WPP_MENSAGEM.replace(/\{nome\}/g, primeiro), status;
   var corpo = { evento: "assistiu_video", nome: w.nome, primeiro_nome: primeiro, whatsapp: w.fone, phone: w.fone, number: w.fone, mensagem: msg, message: msg, text: msg,
-                email: w.email, area: w.area, viu_video: w.viu_video, viu_oferta: w.viu_oferta, clicou_comprar: w.clicou_comprar, sid: w.sid, link_oferta: linkOferta(w.sid) };
+                email: w.email, area: w.area, viu_video: w.viu_video, viu_oferta: w.viu_oferta, clicou_comprar: w.clicou_comprar, sid: w.sid, link_video: SITE + "video/?utm_source=whatsapp&utm_medium=webhook&s=" + encodeURIComponent(w.sid) };
   try {
     var r = UrlFetchApp.fetch(WPP_WEBHOOK_URL, { method: "post", contentType: "application/json", headers: WPP_CABECALHOS, payload: JSON.stringify(corpo), muteHttpExceptions: true });
     var c = r.getResponseCode();

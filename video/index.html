@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="../">
+<title>Merlin: o Claude consegue a vaga de emprego pra você</title>
+<meta name="description" content="Um vídeo de 1 minuto do Merlin mostrando como o Claude prepara o seu currículo e as suas candidaturas.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14102a">
+<meta property="og:title" content="O Claude consegue a vaga de emprego pra você.">
+<meta property="og:description" content="Vídeo de 1 minuto com o Merlin.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/merlin.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;900&display=swap">
+<link rel="stylesheet" href="css/estilo.css?v=19142222">
+</head>
+<body>
+<a class="pular" href="#palco">Pular para o conteúdo</a>
+
+<div class="app">
+  <header class="topo">
+    <button type="button" id="voltar" class="voltar" hidden><span aria-hidden="true">←</span> Voltar</button>
+    <a class="marca" href="./" aria-label="Merlin, voltar ao início">MERLIN</a>
+  </header>
+
+  <main id="palco" tabindex="-1"></main>
+
+  <p class="rodape"><a href="privacidade.html">Política de privacidade</a></p>
+</div>
+
+<footer class="inventario" id="inventario" hidden>
+  <div class="inventario-dentro" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-labelledby="inv-rotulo">
+    <span class="inv-rotulo" id="inv-rotulo">COMPETÊNCIAS COLETADAS <b id="inv-num">0/6</b></span>
+    <span class="slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </div>
+</footer>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script>window.MERLIN_PAGINA = "video";</script>
+<script src="js/config.js?v=19142222"></script>
+<script src="js/dados.js?v=19142222"></script>
+<script src="js/catalogo-competencias.js?v=19142222"></script>
+<script src="js/logica.js?v=19142222"></script>
+<script src="js/app.js?v=19142222"></script>
+</body>
+</html>
