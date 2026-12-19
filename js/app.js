@@ -83,7 +83,7 @@
     if (!funilLigado || !visitaSuja) return;
     visitaSuja = false; visitaUltimoEnvio = Date.now();
     postar(C.webhookUrl, Object.assign({ tipo: "visita", sid: visita.sid, ordem: visita.ordem, etapa: ETAPAS[visita.ordem] || "",
-      area: visita.area, play: visita.play, oferta: visita.oferta, compra: visita.compra, volta: visita.volta || "", pagina: location.origin + location.pathname }, utm));
+      area: visita.area, play: visita.play, oferta: visita.oferta, compra: visita.compra, volta: visita.volta || "", np: P.length, pagina: location.origin + location.pathname }, utm));
   }
   function marcarVisita(nome, dados) {
     var ordem = -1, agora = false;

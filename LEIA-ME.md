@@ -55,7 +55,7 @@ O site manda cada lead para um script seu. O script grava a linha na planilha e 
 Depois de mudar o script, é preciso **Implantar → Gerenciar implantações → editar → Nova versão**, senão a versão antiga continua no ar.
 
 **O que fica na planilha**
-- Aba `leads`: data, nome, WhatsApp, e-mail, as respostas das 17 perguntas, os 3 certificados, as 3 habilidades, UTMs e a coluna `email_enviado` (enviado, repetido, falhou).
+- Aba `leads`: data, nome, WhatsApp, e-mail, as respostas das 15 perguntas, os 3 certificados, as 3 habilidades, UTMs e a coluna `email_enviado` (enviado, repetido, falhou).
 - Aba `lista_espera`: quem clicou no botão de compra enquanto não há checkout.
 
 **Travas do script**

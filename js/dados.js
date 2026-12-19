@@ -136,47 +136,6 @@ window.PERGUNTAS = [
     reacaoPadrao: "É isso que vamos destacar."
   },
   {
-    id: "resultado",
-    fala: "Pense em algo que você mostraria numa entrevista.",
-    titulo: "Qual resultado seu dá mais orgulho?",
-    ajuda: "Toque em um exemplo ou escreva o seu, com número se tiver.",
-    campo: {
-      chave: "resultado", rotulo: "Seu resultado", placeholder: "Ex.: baixei o custo por lead em 30%",
-      sugestoes: ["Bati meta de leads", "Fiz um perfil crescer", "Criei campanha que vendeu", "Organizei um processo bagunçado", "Entreguei um projeto no prazo"],
-      sugestoesPorArea: {
-        marketing: ["Bati meta de leads", "Lancei um produto", "Aumentei as vendas de um canal", "Organizei o funil", "Reduzi o custo de aquisição"],
-        publicidade: ["Criei campanha que vendeu", "Ganhei uma concorrência", "Tive campanha premiada", "Aumentei o reconhecimento da marca", "Entreguei campanha no prazo apertado"],
-        social: ["Fiz um perfil crescer", "Tive um post que viralizou", "Aumentei o engajamento", "Gerei vendas pelo Instagram", "Organizei o calendário de conteúdo"],
-        copy: ["Escrevi página que converteu", "Aumentei a taxa de abertura", "Escrevi anúncio que vendeu", "Criei o tom de voz da marca", "Escrevi um lançamento"],
-        trafego: ["Baixei o custo por lead", "Aumentei o ROAS", "Escalei uma conta", "Bati meta de vendas", "Recuperei uma conta que ia mal"],
-        seo: ["Coloquei página no topo do Google", "Aumentei o tráfego orgânico", "Recuperei um site que caiu", "Gerei leads por conteúdo", "Organizei o blog"],
-        crm: ["Aumentei a taxa de abertura", "Montei uma régua que vendeu", "Reativei clientes parados", "Reduzi o cancelamento", "Organizei a base de contatos"],
-        dados: ["Montei um painel que o time usa", "Achei onde o dinheiro vazava", "Automatizei um relatório", "Provei o resultado de uma campanha", "Organizei as métricas"],
-        design: ["Criei uma identidade visual", "Fiz peça que performou", "Redesenhei uma página que converteu mais", "Montei um padrão visual", "Entreguei alto volume no prazo"],
-        audiovisual: ["Editei vídeo que viralizou", "Entreguei vídeos que performaram", "Reduzi o tempo de edição", "Produzi uma campanha em vídeo", "Montei um canal do zero"],
-        video_ia: ["Fiz vídeo com IA que performou", "Reduzi o custo de produção", "Criei imagens de campanha com IA", "Entreguei mais rápido com IA", "Montei um fluxo de produção"],
-        video_codigo: ["Fiz vídeo de lançamento", "Criei um modelo de vídeo reutilizável", "Automatizei a produção de vídeos", "Entreguei motion no prazo", "Fiz animação que explicou o produto"],
-        web: ["Subi um site que converte", "Aumentei a conversão de uma página", "Deixei o site mais rápido", "Entreguei landing page em poucos dias", "Refiz um site antigo"],
-        ecommerce: ["Aumentei as vendas da loja", "Aumentei o ticket médio", "Reduzi carrinho abandonado", "Vendi bem numa data promocional", "Organizei o catálogo"]
-      }
-    },
-    reacaoPadrao: "Isso vai para o seu mapa."
-  },
-  {
-    id: "gosto",
-    fala: "Sem resposta certa. Só o que você curte.",
-    titulo: "O que você mais gosta de fazer no trabalho?",
-    grupos: [{ chave: "gosto", tipo: "unica", opcoes: [
-      { id: "criar", rotulo: "Criar" },
-      { id: "organizar", rotulo: "Organizar" },
-      { id: "analisar", rotulo: "Analisar" },
-      { id: "ensinar", rotulo: "Ensinar" },
-      { id: "atender", rotulo: "Atender clientes" },
-      { id: "automatizar", rotulo: "Automatizar tarefas" }
-    ] }],
-    reacaoPadrao: "Combina com o que eu estou montando."
-  },
-  {
     id: "ia",
     fala: "Responda pelo que você faz hoje, não pelo que gostaria.",
     titulo: "Como a IA entra no seu trabalho hoje?",
